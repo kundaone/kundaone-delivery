@@ -80,6 +80,9 @@
     .wallet-box small { font-size: 0.72rem; opacity: 0.92; display: block; }
     .wallet-box b { font-size: 1.65rem; font-weight: 900; display: block; margin-top: 4px; }
 
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 650; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { width: 100%; max-width: 460px; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+
     .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0b2545; color: white; padding: 10px 18px; border-radius: 22px; font-size: 0.85rem; font-weight: 800; z-index: 700; display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
   </style>
 </head>
@@ -133,6 +136,7 @@
       </div>
 
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-accent" onclick="openHeaderAdModal()">📢 Ad ತಂದುಕೊಡಿ — Commission ಪಡೆಯಿರಿ!</button>
         <button type="button" id="riderSoundBtn" class="btn btn-sm btn-success" onclick="toggleRiderAlertSound()">🔔</button>
         <button type="button" id="dutyToggleBtn" class="duty-pill duty-on" onclick="toggleRiderDuty()">
           <span class="dot"></span>
@@ -144,6 +148,24 @@
       </div>
     </div>
   </header>
+
+  <div id="headerAdModal" class="modal-backdrop" onclick="closeHeaderAdModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="row-flex" style="margin-bottom:8px;">
+        <h3 style="font-size:1rem; color:var(--primary);">📢 Ad ತಂದುಕೊಡಿ — Commission ಪಡೆಯಿರಿ!</h3>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeHeaderAdModal()">✕</button>
+      </div>
+      <label>ಅಂಗಡಿ / ವ್ಯವಹಾರದ ಹೆಸರು *</label>
+      <input type="text" id="hdrAdBizInput" placeholder="ಉದಾ: ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಟ್ರೇಡರ್ಸ್">
+      <label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ *</label>
+      <input type="tel" id="hdrAdPhoneInput" placeholder="98XXXXXXXX">
+      <label>Offer / Ad ವಿವರ</label>
+      <input type="text" id="hdrAdOfferInput" placeholder="ಉದಾ: 10 ದಿನ Banner Ad">
+      <button type="button" class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="submitHeaderAdLead()">
+        + Submit Ad Lead & Send to WhatsApp
+      </button>
+    </div>
+  </div>
 
   <div id="menuBackdrop" class="menu-backdrop" onclick="closeMenuSheet(event)">
     <div class="menu-sheet" onclick="event.stopPropagation()">
@@ -286,7 +308,7 @@
 
     <div id="tab-ads" class="rider-tab" style="display:none;">
       <div class="card">
-        <h3 style="font-size:1rem;">📺 Ads Commission (₹200 / Ad)</h3>
+        <h3 style="font-size:1rem;">📺 Ads Leads (Manual Pay via WhatsApp)</h3>
         <label>ಅಂಗಡಿ / ವ್ಯವಹಾರದ ಹೆಸರು *</label>
         <input type="text" id="adBizNameInput" placeholder="ಉದಾ: ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಟ್ರೇಡರ್ಸ್">
         <label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ *</label>
@@ -319,7 +341,7 @@
   const ADMIN_WHATSAPP_NUMBER = "919108151310";
   const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
   const HIDDEN_ADMIN_UPI = "9108151310@axl";
-  const AD_COMMISSION_PER_LEAD = 200;
+  const AD_COMMISSION_PER_LEAD = 0;
 
   const ORDERS_KEY = "kundafresh_pro_orders_v1";
   const RIDERS_KEY = "kundafresh_master_riders_v1";
@@ -366,6 +388,60 @@
   function openWhatsAppDirect(text) {
     const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function openHeaderAdModal() {
+    const m = document.getElementById("headerAdModal");
+    if (m) m.style.display = "flex";
+  }
+
+  function closeHeaderAdModal(e) {
+    if (e && e.target && e.target.id !== "headerAdModal") return;
+    const m = document.getElementById("headerAdModal");
+    if (m) m.style.display = "none";
+  }
+
+  function submitHeaderAdLead() {
+    const biz = (document.getElementById("hdrAdBizInput")?.value || "").trim();
+    const phone = (document.getElementById("hdrAdPhoneInput")?.value || "").trim();
+    const offer = (document.getElementById("hdrAdOfferInput")?.value || "Ad Lead").trim();
+
+    if (!biz || !phone) {
+      toast("ಅಂಗಡಿ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const rid = getActiveRiderId();
+    const rider = getRiders().find(r => r && r.id === rid);
+    const leadId = "AD-" + Math.floor(1000 + Math.random() * 9000);
+
+    const newLead = {
+      id: leadId,
+      riderId: rider ? rider.id : "",
+      refUser: rider ? rider.code : "RIDER",
+      source: "Delivery Boy Header",
+      biz,
+      phone,
+      offer,
+      commissionEarned: AD_COMMISSION_PER_LEAD,
+      status: "Sent via WhatsApp",
+      createdAt: new Date().toLocaleString()
+    };
+
+    const updatedList = [newLead, ...getAdInquiries()];
+    localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
+    localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(updatedList));
+
+    if (document.getElementById("hdrAdBizInput")) document.getElementById("hdrAdBizInput").value = "";
+    if (document.getElementById("hdrAdPhoneInput")) document.getElementById("hdrAdPhoneInput").value = "";
+    if (document.getElementById("hdrAdOfferInput")) document.getElementById("hdrAdOfferInput").value = "";
+
+    closeHeaderAdModal();
+    renderRiderView();
+
+    const waText = `ನಮಸ್ಕಾರ, KundaOne Rider Ad Lead ಬಂದಿದೆ.\nID: ${leadId}\nRider: ${rider ? rider.code : "RIDER"}\nಅಂಗಡಿ / ವ್ಯವಹಾರ: ${biz}\nಫೋನ್: ${phone}\nOffer / Ad ವಿವರ: ${offer}`;
+    toast("Ad Lead — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!");
+    openWhatsAppDirect(waText);
   }
 
   function getOrderOtp(order) {
@@ -687,6 +763,57 @@
     }
   }
 
+  async function syncRiderWithdrawsFromAdmin() {
+    const rid = getActiveRiderId();
+    const riders = getRiders().filter(Boolean);
+    const rider = riders.find(r => r && r.id === rid);
+    if (!rider) return;
+
+    let adminWdList = [];
+    if (RTDB_BASE) {
+      const cloudWd = await rtdbGet("rider_withdraws");
+      adminWdList = normalizeArr(cloudWd);
+    }
+
+    ["kundafresh_rider_withdraws_v1", "kundaone_rider_withdraws_v1"].forEach(k => {
+      try {
+        const arr = normalizeArr(JSON.parse(localStorage.getItem(k) || "[]"));
+        if (arr.length) adminWdList = mergeById(adminWdList, arr, "id");
+      } catch (e) {}
+    });
+
+    if (!adminWdList.length) return;
+
+    const myWd = getRiderWithdraws();
+    let changed = false;
+
+    myWd.forEach(w => {
+      if (!w) return;
+      const hit =
+        adminWdList.find(a => a && String(a.id) === String(w.id)) ||
+        adminWdList.find(a =>
+          a &&
+          a.status === "Paid" &&
+          Number(a.amount || 0) === Number(w.amount || 0) &&
+          (
+            String(a.riderCode || "").toUpperCase() === String(rider.code || "").toUpperCase() ||
+            String(a.riderName || "").toUpperCase() === String(rider.code || "").toUpperCase() ||
+            (w.destSummary && String(a.destSummary || "").toLowerCase().includes(String(w.destSummary).replace(/^UPI:\s*/i, "").toLowerCase()))
+          )
+        );
+
+      if (hit && hit.status === "Paid" && w.status !== "Paid") {
+        w.status = "Paid";
+        w.paidAt = hit.paidAt || new Date().toLocaleString();
+        changed = true;
+      }
+    });
+
+    if (changed) {
+      localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(myWd));
+    }
+  }
+
   async function pullRiderCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
     const [rawOrders, rawRiders, rates] = await Promise.all([
@@ -715,7 +842,9 @@
     }
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
 
-    const snap = JSON.stringify({ orders, riders, rates });
+    await syncRiderWithdrawsFromAdmin();
+
+    const snap = JSON.stringify({ orders, riders, rates, wd: getRiderWithdraws() });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
       syncAuthScreen();
@@ -825,7 +954,7 @@
     });
 
     myAds.forEach(a => {
-      const comm = Math.max(0, safeNum(a.commissionEarned, AD_COMMISSION_PER_LEAD));
+      const comm = 0;
       const dt = extractDateStr(a.createdAt);
       if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
       const row = dateMap.get(dt);
@@ -833,7 +962,7 @@
     });
 
     const deliveryTotal = orders.reduce((s, o) => s + calcRiderPayout(o, rates), 0);
-    const adCommTotal = myAds.reduce((s, a) => s + Math.max(0, safeNum(a.commissionEarned, AD_COMMISSION_PER_LEAD)), 0);
+    const adCommTotal = 0;
     const grossEarnings = deliveryTotal + adCommTotal;
 
     const withdrawn = getRiderWithdraws()
@@ -926,7 +1055,9 @@
       box.innerHTML = mineWd.map(w => `
         <div class="list-item row-flex">
           <div><b>₹${safeNum(w.amount, 0)}</b> • ${esc(w.destSummary || "")} <small style="color:var(--muted);">• ${esc(w.createdAt || "")}</small></div>
-          <span class="pill ${w.status === "Paid" ? "ok" : ""}">${esc(w.status || "Sent via WhatsApp")}</span>
+          <span class="pill ${w.status === "Paid" ? "ok" : ""}">
+            ${w.status === "Paid" ? "Payment Success (Paid)" : esc(w.status || "Sent via WhatsApp")}
+          </span>
         </div>
       `).join("");
     }
@@ -1021,7 +1152,7 @@
 
     renderRiderView();
 
-    const waText = `ನಮಸ್ಕಾರ, KundaOne Rider Ad Lead ಬಂದಿದೆ.\nID: ${leadId}\nRider: ${rider.code}\nಅಂಗಡಿ / ವ್ಯವಹಾರ: ${biz}\nಫೋನ್: ${phone}\nOffer / Ad ವಿವರ: ${offer}\nCommission: +₹${AD_COMMISSION_PER_LEAD}`;
+    const waText = `ನಮಸ್ಕಾರ, KundaOne Rider Ad Lead ಬಂದಿದೆ.\nID: ${leadId}\nRider: ${rider.code}\nಅಂಗಡಿ / ವ್ಯವಹಾರ: ${biz}\nಫೋನ್: ${phone}\nOffer / Ad ವಿವರ: ${offer}`;
     toast("Ad Lead — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!");
     openWhatsAppDirect(waText);
   }
@@ -1209,8 +1340,8 @@
         ? "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ ದಿನಾಂಕದ Earnings ದಾಖಲಾಗಿಲ್ಲ.</p>"
         : earn.dateRows.map(r => `
           <div class="list-item row-flex">
-            <div><b>📅 ${esc(r.date)}</b> • <small style="color:var(--muted);">Orders: ${r.count} • Delivery: ₹${r.deliveryPay} • Ads: ₹${r.adComm}</small></div>
-            <b style="color:var(--success);">₹${r.deliveryPay + r.adComm}</b>
+            <div><b>📅 ${esc(r.date)}</b> • <small style="color:var(--muted);">Orders: ${r.count} • Delivery: ₹${r.deliveryPay}</small></div>
+            <b style="color:var(--success);">₹${r.deliveryPay}</b>
           </div>
         `).join("");
     }
@@ -1229,7 +1360,7 @@
       adsBox.innerHTML = myAds.map(a => `
         <div class="list-item row-flex">
           <div><b>${esc(a.biz)}</b> (${esc(a.phone)}) <small style="color:var(--muted);">• ${esc(a.offer || "")}</small></div>
-          <span class="pill live">+₹${safeNum(a.commissionEarned, AD_COMMISSION_PER_LEAD)}</span>
+          <span class="pill off">WhatsApp Sent</span>
         </div>
       `).join("");
     }
