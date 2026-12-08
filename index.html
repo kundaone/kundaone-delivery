@@ -3,31 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KundaFresh - Delivery Partner App</title>
+  <title>KundaOne - Delivery Partner App</title>
   <style>
-    :root { --primary: #0f766e; --primary-dark: #115e59; --accent: #f97316; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1; --success: #16a34a; --danger: #dc2626; --blue: #0284c7; --purple: #6d28d9; }
+    :root { --primary: #0b2545; --primary-dark: #071930; --accent: #f97316; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1; --success: #16a34a; --danger: #dc2626; --blue: #0284c7; --purple: #6d28d9; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
-    header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(15,23,42,0.25); }
-    .header-inner { max-width: 700px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand h1 { font-size: 1.15rem; font-weight: 800; }
-    .brand small { font-size: 0.7rem; color: #94a3b8; display: block; }
-    .container { max-width: 700px; margin: 0 auto; padding: 14px; }
 
-    .duty-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; border: none; cursor: pointer; }
-    .duty-on { background: #16a34a; color: #fff; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
-    .duty-off { background: #64748b; color: #fff; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+    header { background: linear-gradient(135deg, #0b2545 0%, #173b66 100%); color: white; padding: 12px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(11,37,69,0.25); }
+    .header-inner { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-logo-box { width: 38px; height: 38px; background: #ffffff; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 3px; flex-shrink: 0; }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; }
+    .brand h1 span { color: var(--accent); }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: white; padding: 12px 8px; border-radius: 13px; text-align: center; border: 1px solid #e2e8f0; }
-    .stat-box small { font-size: 0.68rem; color: var(--muted); display: block; font-weight: 700; }
-    .stat-box b { font-size: 1.16rem; display: block; margin-top: 3px; color: var(--primary); }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
     .card { background: var(--card); border-radius: 15px; padding: 14px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-    label { font-size: 0.75rem; font-weight: 700; color: var(--primary); display: block; margin-top: 8px; margin-bottom: 4px; }
+    label { font-size: 0.75rem; font-weight: 800; color: var(--primary); display: block; margin-top: 8px; margin-bottom: 4px; }
     label:first-child { margin-top: 0; }
     select, input, textarea { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.88rem; background: #fff; outline: none; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
     .btn { background: var(--primary); color: white; border: none; padding: 9px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .btn-accent { background: var(--accent); }
     .btn-success { background: var(--success); }
@@ -35,156 +30,296 @@
     .btn-blue { background: var(--blue); }
     .btn-purple { background: var(--purple); }
     .btn-sm { padding: 6px 10px; font-size: 0.74rem; }
-    .pill { padding: 3px 9px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; }
-    .pill.ok { background: #dcfce7; color: #166534; }
-    .pill.bad { background: #fee2e2; color: #991b1b; }
-    .order-card { border: 1px solid #cbd5e1; border-radius: 13px; padding: 12px; margin-top: 10px; background: #f8fafc; font-size: 0.85rem; }
-    .order-note { margin-top: 6px; font-size: 0.8rem; font-weight: 800; color: #9a3412; background: #ffedd5; padding: 5px 9px; border-radius: 8px; }
-    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .alert-banner { padding: 12px 14px; border-radius: 12px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.84rem; font-weight: 700; margin-bottom: 12px; }
-    .ready-alert-banner { padding: 11px 13px; border-radius: 12px; background: #fef08a; color: #713f12; border: 2px solid #eab308; font-size: 0.85rem; font-weight: 900; margin-bottom: 12px; display: none; animation: pulseAlert 1s infinite alternate; }
-    @keyframes pulseAlert { from { transform: scale(1); } to { transform: scale(1.015); } }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 600; display: none; }
-    .gps-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 11px; padding: 9px 11px; margin-top: 8px; font-size: 0.78rem; color: #0369a1; font-weight: 700; }
 
-    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 400; align-items: flex-end; justify-content: center; }
-    .modal.open { display: flex; }
-    .modal-sheet { background: white; width: 100%; max-width: 680px; border-radius: 22px 22px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
-    .menu-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; padding-bottom: 4px; }
-    .menu-tab { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #f1f5f9; font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .menu-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .wallet-box { background: linear-gradient(135deg, #0f766e 0%, #1e1b4b 100%); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .wallet-box small { font-size: 0.72rem; opacity: 0.88; display: block; }
+    .duty-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; border: none; cursor: pointer; }
+    .duty-on { background: #16a34a; color: #fff; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
+    .duty-off { background: #64748b; color: #fff; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+
+    .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media(min-width:560px){ .stats-4 { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box { background: white; padding: 11px 8px; border-radius: 13px; text-align: center; border: 1px solid #e2e8f0; }
+    .stat-box small { font-size: 0.68rem; color: var(--muted); display: block; font-weight: 700; }
+    .stat-box b { font-size: 1.1rem; display: block; margin-top: 3px; color: var(--primary); }
+
+    .pill { padding: 3px 9px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .pill.ok, .pill.live { background: #dcfce7; color: #166534; }
+    .pill.bad, .pill.late { background: #fee2e2; color: #991b1b; }
+    .pill.off { background: #e2e8f0; color: #334155; }
+
+    .order-card { border: 1px solid #cbd5e1; border-radius: 13px; padding: 12px; margin-top: 10px; background: #f8fafc; font-size: 0.85rem; }
+    .order-card.is-late { border: 2px solid var(--danger); background: #fff5f5; }
+    .order-note { margin-top: 6px; font-size: 0.8rem; font-weight: 800; color: #9a3412; background: #ffedd5; padding: 5px 9px; border-radius: 8px; }
+    .otp-verify-box { margin-top: 10px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 9px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .otp-verify-box input { width: 115px; font-weight: 900; letter-spacing: 3px; text-align: center; font-size: 0.96rem; padding: 7px 8px; }
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .alert-banner { padding: 12px 14px; border-radius: 12px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.84rem; font-weight: 700; margin-bottom: 12px; }
+    .ready-alert-banner { padding: 11px 13px; border-radius: 12px; background: #fef08a; color: #713f12; border: 2px solid #eab308; font-size: 0.85rem; font-weight: 900; margin-bottom: 12px; display: none; animation: pulseAlert 1s infinite alternate; cursor: pointer; }
+    .late-alert-box { background: #fee2e2; border: 2px solid #dc2626; color: #7f1d1d; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-weight: 800; font-size: 0.84rem; display: none; animation: pulseAlert 1s infinite alternate; }
+    @keyframes pulseAlert { from { transform: scale(1); } to { transform: scale(1.015); } }
+
+    .timer-tag { font-size: 0.76rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; margin-top: 6px; display: inline-block; }
+    .timer-ok { background: #e0f2fe; color: #075985; }
+    .timer-late { background: #fee2e2; color: #991b1b; }
+
+    .upi-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px; margin-top: 8px; }
+    .list-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; margin-top: 8px; background: #f8fafc; font-size: 0.82rem; }
+    .gps-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 11px; padding: 9px 11px; margin-top: 8px; font-size: 0.78rem; color: #0369a1; font-weight: 700; }
+    .locked-id-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-weight: 800; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
+
+    .login-screen { min-height: 85vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
+
+    /* 3-DOT MENU DRAWER */
+    .menu-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 500; display: none; justify-content: flex-end; }
+    .menu-sheet { width: 275px; max-width: 85vw; background: #fff; height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: -4px 0 18px rgba(0,0,0,0.2); }
+    .menu-item-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 800; font-size: 0.86rem; color: var(--primary); cursor: pointer; }
+    .menu-item-btn.active { background: var(--primary); color: #fff; }
+
+    .wallet-box { background: linear-gradient(135deg, #0b2545 0%, #f97316 100%); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .wallet-box small { font-size: 0.72rem; opacity: 0.92; display: block; }
     .wallet-box b { font-size: 1.65rem; font-weight: 900; display: block; margin-top: 4px; }
+
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0b2545; color: white; padding: 10px 18px; border-radius: 22px; font-size: 0.85rem; font-weight: 800; z-index: 700; display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
 
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <h1>🛵 KundaFresh Rider</h1>
-      <small>Live Ready • Firebase RTDB • GPS Live Tracking</small>
+<!-- STRICT LOGIN SCREEN -->
+<div id="riderLoginScreen" class="login-screen">
+  <div class="login-card">
+    <div style="text-align:center; margin-bottom:14px;">
+      <div style="width:54px; height:54px; margin:0 auto 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 100 110" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M36 22 V14 C36 7 64 7 64 14 V22" fill="none" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+          <rect x="25" y="22" width="50" height="76" rx="25" fill="#0b2545"/>
+          <rect x="37" y="34" width="12" height="52" rx="5" fill="#ffffff"/>
+          <path d="M20 58 Q40 68 78 28 L88 38 L58 63 L85 92 L67 92 L47 68 Q27 68 20 58 Z" fill="#f97316"/>
+        </svg>
+      </div>
+      <h2 style="font-size:1.25rem; color:var(--primary);">Kunda<span style="color:var(--accent);">One</span> Rider</h2>
     </div>
-    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-      <button type="button" id="riderSoundBtn" class="btn btn-sm btn-success" onclick="toggleRiderAlertSound()">🔔 Sound ON</button>
-      <button type="button" id="dutyToggleBtn" class="duty-pill duty-on" onclick="toggleRiderDuty()">
-        <span class="dot"></span>
-        <span id="dutyToggleLabel">DUTY ON</span>
-      </button>
-      <button type="button" class="btn btn-sm btn-accent" onclick="pullRiderCloud(true)">🔄</button>
-      <button type="button" class="btn btn-sm btn-blue" onclick="openRiderMenuModal('profile')">👤 Menu</button>
-    </div>
-  </div>
-</header>
 
-<div class="container">
-  <div id="readyPickupAlertBanner" class="ready-alert-banner" onclick="stopReadyAlert()">
-    📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Pickup ಮಾಡಿ Delivery ಗೆ ಹೊರಡಿ. (Stop Alert)
-  </div>
+    <label>Rider ID / Code *</label>
+    <input type="text" id="loginRiderIdInput" placeholder="ಉದಾ: KO-R01 ಅಥವಾ RIDER_1" autocomplete="off">
 
-  <div id="riderNotice"></div>
+    <label>Security PIN *</label>
+    <input type="password" id="loginRiderPinInput" maxlength="6" inputmode="numeric" placeholder="••••">
 
-  <div class="stats-grid">
-    <div class="stat-box"><small>Assigned Jobs</small><b id="rJobs">0</b></div>
-    <div class="stat-box"><small>Delivered</small><b id="rDone" style="color:var(--success);">0</b></div>
-    <div class="stat-box"><small>Distance Earnings</small><b id="rEarn" style="color:var(--accent);">₹0</b></div>
-  </div>
+    <button type="button" class="btn btn-success" style="width:100%; margin-top:14px; padding:11px;" onclick="attemptRiderLogin()">
+      🔓 Verify & Lock Login
+    </button>
 
-  <div class="card">
-    <label>🛵 ನಿಮ್ಮ Delivery Boy ಐಡಿ (Rider ID)</label>
-    <select id="riderSelect" onchange="saveRiderSelection()"></select>
-    <div id="riderStatusBadge" style="margin-top:8px;"></div>
-    <div class="gps-box" id="riderGpsBox">
-      📡 <b>Live GPS Tracking:</b> <span id="riderGpsText">GPS ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ...</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3 style="font-size:1rem;">📦 My Assigned Delivery Tasks</h3>
-    <div id="riderTasksBox"></div>
+    <div id="loginErrorMsg" style="color:var(--danger); font-size:0.78rem; font-weight:800; margin-top:10px; text-align:center;"></div>
   </div>
 </div>
 
-<div class="modal" id="riderMenuModal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3>👤 Rider Menu</h3>
-      <button type="button" class="btn btn-sm btn-danger" onclick="closeRiderMenuModal()">✕</button>
-    </div>
-
-    <div class="menu-tabs">
-      <button type="button" class="menu-tab active" id="rmtab-profile" onclick="switchRiderMenuTab('profile')">👤 Profile</button>
-      <button type="button" class="menu-tab" id="rmtab-history" onclick="switchRiderMenuTab('history')">📜 History</button>
-      <button type="button" class="menu-tab" id="rmtab-withdraw" onclick="switchRiderMenuTab('withdraw')">💸 Earnings & Withdraw</button>
-      <button type="button" class="menu-tab" id="rmtab-help" onclick="switchRiderMenuTab('help')">📞 Help Center</button>
-    </div>
-
-    <div id="rmpane-profile">
-      <label>Rider ಹೆಸರು *</label>
-      <input type="text" id="rProfName" placeholder="ಉದಾ: ಮಂಜುನಾಥ್">
-      <label>ಮೊಬೈಲ್ ನಂಬರ್ (10 ಅಂಕಿ) *</label>
-      <input type="tel" id="rProfPhone" maxlength="10" placeholder="9876543210">
-      <label>ವಾಹನ ನಂಬರ್ (Vehicle No)</label>
-      <input type="text" id="rProfVehicle" placeholder="ಉದಾ: KA20 EX 1234">
-      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="saveRiderProfile()">💾 Save Profile</button>
-    </div>
-
-    <div id="rmpane-history" style="display:none;">
-      <div id="riderHistoryBox"></div>
-    </div>
-
-    <div id="rmpane-withdraw" style="display:none;">
-      <div class="wallet-box">
-        <small>Available Rider Distance Earnings</small>
-        <b id="riderAvailBal">₹0</b>
-        <small id="riderWdSub" style="margin-top:4px;">Total Earned: ₹0 • Withdrawn/Pending: ₹0</small>
+<!-- MAIN RIDER APP -->
+<div id="riderMainApp" style="display:none;">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo-box">
+          <svg viewBox="0 0 100 110" width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 22 V14 C36 7 64 7 64 14 V22" fill="none" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+            <rect x="25" y="22" width="50" height="76" rx="25" fill="#0b2545"/>
+            <rect x="37" y="34" width="12" height="52" rx="5" fill="#ffffff"/>
+            <path d="M20 58 Q40 68 78 28 L88 38 L58 63 L85 92 L67 92 L47 68 Q27 68 20 58 Z" fill="#f97316"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Kunda<span>One</span> Rider</h1>
+        </div>
       </div>
 
-      <label>Withdraw ಮೊತ್ತ (₹) *</label>
-      <input type="number" id="rWdAmount" min="1" placeholder="ಉದಾ: 150">
-
-      <label>ಪಾವತಿ ವಿಧಾನ *</label>
-      <select id="rWdMethod" onchange="toggleRiderWdFields()">
-        <option value="UPI">📱 UPI ID</option>
-        <option value="BANK">🏦 Bank Account</option>
-      </select>
-
-      <div id="rWdUpiBox">
-        <label>UPI ID *</label>
-        <input type="text" id="rWdUpiId" placeholder="ಉದಾ: rider@okicici">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button type="button" id="riderSoundBtn" class="btn btn-sm btn-success" onclick="toggleRiderAlertSound()">🔔</button>
+        <button type="button" id="dutyToggleBtn" class="duty-pill duty-on" onclick="toggleRiderDuty()">
+          <span class="dot"></span>
+          <span id="dutyToggleLabel">DUTY ON</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-accent" onclick="openCashSettleQuick()">💵 Cash Settle</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="logoutRiderSession()">Logout</button>
+        <button type="button" class="btn btn-sm btn-blue" onclick="openMenuSheet()" title="Menu">⋮</button>
       </div>
+    </div>
+  </header>
 
-      <div id="rWdBankBox" style="display:none;">
-        <label>ಖಾತೆದಾರರ ಹೆಸರು *</label>
-        <input type="text" id="rWdHolder" placeholder="Account Holder Name">
-        <div class="grid-2">
+  <!-- 3-DOT MENU DRAWER -->
+  <div id="menuBackdrop" class="menu-backdrop" onclick="closeMenuSheet(event)">
+    <div class="menu-sheet" onclick="event.stopPropagation()">
+      <div class="row-flex" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
+        <b>☰ Rider Menu</b>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeMenuSheet()">✕</button>
+      </div>
+      <button type="button" id="mbtn-tab-home" class="menu-item-btn active" onclick="selectMenuTab('tab-home')">🏠 Home (Orders)</button>
+      <button type="button" id="mbtn-tab-profile" class="menu-item-btn" onclick="selectMenuTab('tab-profile')">👤 Profile</button>
+      <button type="button" id="mbtn-tab-earnings" class="menu-item-btn" onclick="selectMenuTab('tab-earnings')">💰 Earnings & Withdraw</button>
+      <button type="button" id="mbtn-tab-history" class="menu-item-btn" onclick="selectMenuTab('tab-history')">📜 History</button>
+      <button type="button" id="mbtn-tab-ads" class="menu-item-btn" onclick="selectMenuTab('tab-ads')">📺 Ads Commission</button>
+      <button type="button" id="mbtn-tab-help" class="menu-item-btn" onclick="selectMenuTab('tab-help')">🎧 Help Center & Support</button>
+      <button type="button" class="menu-item-btn" style="color:var(--danger); margin-top:auto;" onclick="logoutRiderSession()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="readyPickupAlertBanner" class="ready-alert-banner" onclick="stopReadyAlert()">
+      📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Pickup ಮಾಡಿ Delivery ಗೆ ಹೊರಡಿ. (Stop Alert)
+    </div>
+
+    <div id="lateGlobalAlert" class="late-alert-box">
+      ⚠️ LATE DELIVERY ALERT! ಆರ್ಡರ್ ತಲುಪಿಸಲು ನಿಗದಿತ ಸಮಯ ಮೀರಿದೆ. ತಕ್ಷಣ ಗ್ರಾಹಕರ ಸ್ಥಳಕ್ಕೆ ತಲುಪಿ!
+    </div>
+
+    <div id="riderNotice"></div>
+
+    <!-- 4 SUMMARY CARDS: ASSIGNED JOBS, DELIVERED, CASH ON HAND, EARNINGS -->
+    <div class="stats-4">
+      <div class="stat-box"><small>Assigned Jobs</small><b id="rJobs">0</b></div>
+      <div class="stat-box"><small>Delivered</small><b id="rDone" style="color:var(--success);">0</b></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="openCashSettleQuick()"><small>Cash on Hand</small><b id="rCash" style="color:var(--danger);">₹0</b></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="selectMenuTab('tab-earnings')"><small>Earnings</small><b id="rEarn" style="color:var(--accent);">₹0</b></div>
+    </div>
+
+    <!-- HOME TAB -->
+    <div id="tab-home" class="rider-tab">
+      <div id="cashSettleCard" class="card" style="display:none;">
+        <div class="row-flex">
           <div>
-            <label>Account Number *</label>
-            <input type="text" id="rWdAccNo" placeholder="Account Number">
+            <h3 style="font-size:0.98rem;">💵 Cash Settle</h3>
+            <small style="color:var(--muted);">Pay with UPI App ಒತ್ತಿ ಪಾವತಿಸಿದ ತಕ್ಷಣ Cash Settled ಆಗುತ್ತದೆ</small>
           </div>
-          <div>
-            <label>IFSC Code *</label>
-            <input type="text" id="rWdIfsc" placeholder="IFSC">
+          <span id="cashBadge" class="pill live">Cash on Hand: ₹0</span>
+        </div>
+        <div class="upi-box">
+          <label style="margin-top:0;">ಕಳುಹಿಸುವ ಮೊತ್ತ (₹) *</label>
+          <input type="number" id="upiPayAmountInput" min="1" placeholder="ಉದಾ: 250">
+          <div class="row-flex" style="margin-top:10px;">
+            <button type="button" class="btn btn-success" style="width:100%;" onclick="payWithUpiAndSettle()">
+              📲 Pay with UPI App
+            </button>
           </div>
         </div>
       </div>
 
-      <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitRiderWithdraw()">💸 Request Withdraw</button>
-      <div id="riderWdListBox" style="margin-top:12px;"></div>
+      <div class="card">
+        <div class="row-flex">
+          <h3 style="font-size:1rem;">📦 My Assigned Delivery Tasks</h3>
+          <button type="button" class="btn btn-sm btn-blue" onclick="pullRiderCloud(true)">🔄 Sync</button>
+        </div>
+        <div id="riderTasksBox"></div>
+      </div>
     </div>
 
-    <div id="rmpane-help" style="display:none;">
-      <div class="card" style="background:#f0f9ff; border-color:#bae6fd; text-align:center; margin-bottom:0;">
-        <h4 style="font-size:1rem; color:#0369a1; margin-bottom:6px;">📞 KundaFresh Rider Help Center</h4>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
-          ಡೆಲಿವರಿ, ಆರ್ಡರ್ ಪಿಕಪ್ ಅಥವಾ Payout ಸಮಸ್ಯೆಗೆ ಸಂಪರ್ಕಿಸಿ:
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="rider-tab" style="display:none;">
+      <div class="card">
+        <h3 style="font-size:1rem;">👤 Rider Profile</h3>
+        <div class="locked-id-box" style="margin-top:10px;">
+          <span id="lockedRiderLabel">-</span>
+          <span class="pill bad">🔒 LOCKED</span>
+        </div>
+        <div id="riderStatusBadge" style="margin-top:8px;"></div>
+        <div class="gps-box" id="riderGpsBox">
+          📡 <b>Live GPS:</b> <span id="riderGpsText">GPS ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ...</span>
+        </div>
+
+        <label>Rider ಹೆಸರು *</label>
+        <input type="text" id="rProfName" placeholder="ಉದಾ: ಮಂಜುನಾಥ್">
+        <label>ಮೊಬೈಲ್ ನಂಬರ್ (10 ಅಂಕಿ) *</label>
+        <input type="tel" id="rProfPhone" maxlength="10" placeholder="9876543210">
+        <label>ವಾಹನ ನಂಬರ್ (Vehicle No)</label>
+        <input type="text" id="rProfVehicle" placeholder="ಉದಾ: KA20 EX 1234">
+        <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="saveRiderProfile()">💾 Save Profile</button>
+      </div>
+    </div>
+
+    <!-- EARNINGS (DATE-WISE) & WITHDRAW TAB -->
+    <div id="tab-earnings" class="rider-tab" style="display:none;">
+      <div class="card">
+        <div class="wallet-box">
+          <small>Available Rider Earnings</small>
+          <b id="riderAvailBal">₹0</b>
+          <small id="riderWdSub" style="margin-top:4px;">Total Earned: ₹0 • Withdrawn/Pending: ₹0</small>
+        </div>
+
+        <label>Withdraw ಮೊತ್ತ (₹) *</label>
+        <input type="number" id="rWdAmount" min="1" placeholder="ಉದಾ: 150">
+
+        <label>ಪಾವತಿ ವಿಧಾನ *</label>
+        <select id="rWdMethod" onchange="toggleRiderWdFields()">
+          <option value="UPI">📱 UPI ID</option>
+          <option value="BANK">🏦 Bank Account</option>
+        </select>
+
+        <div id="rWdUpiBox">
+          <label>UPI ID *</label>
+          <input type="text" id="rWdUpiId" placeholder="ಉದಾ: rider@okicici">
+        </div>
+
+        <div id="rWdBankBox" style="display:none;">
+          <label>ಖಾತೆದಾರರ ಹೆಸರು *</label>
+          <input type="text" id="rWdHolder" placeholder="Account Holder Name">
+          <div class="grid-2">
+            <div>
+              <label>Account Number *</label>
+              <input type="text" id="rWdAccNo" placeholder="Account Number">
+            </div>
+            <div>
+              <label>IFSC Code *</label>
+              <input type="text" id="rWdIfsc" placeholder="IFSC">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitRiderWithdraw()">💸 Request Withdraw</button>
+        <div id="riderWdListBox" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1rem;">📅 Date-Wise Earnings History</h3>
+        <div id="dateWiseEarningsBox"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="tab-history" class="rider-tab" style="display:none;">
+      <div class="card">
+        <h3 style="font-size:1rem;">📜 Delivered & Cash Settlement History</h3>
+        <div id="riderHistoryBox"></div>
+      </div>
+    </div>
+
+    <!-- ADS COMMISSION TAB -->
+    <div id="tab-ads" class="rider-tab" style="display:none;">
+      <div class="card">
+        <h3 style="font-size:1rem;">📺 Ads Commission (₹200 / Ad)</h3>
+        <label>ಅಂಗಡಿ / ವ್ಯವಹಾರದ ಹೆಸರು *</label>
+        <input type="text" id="adBizNameInput" placeholder="ಉದಾ: ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಟ್ರೇಡರ್ಸ್">
+        <label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ *</label>
+        <input type="tel" id="adBizPhoneInput" placeholder="98XXXXXXXX">
+        <label>Offer / Ad ವಿವರ</label>
+        <input type="text" id="adOfferInput" placeholder="ಉದಾ: 10 ದಿನ Banner Ad">
+        <button type="button" class="btn btn-accent" style="width:100%; margin-top:10px;" onclick="submitRiderAdLead()">
+          + Submit Ad Lead
+        </button>
+        <div id="riderAdLeadsBox" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- HELP CENTER & SUPPORT TAB -->
+    <div id="tab-help" class="rider-tab" style="display:none;">
+      <div class="card" style="background:#f0f9ff; border-color:#bae6fd; text-align:center;">
+        <h3 style="font-size:1rem; color:#0369a1; margin-bottom:6px;">🎧 Help Center & Support</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+          ಯಾವುದೇ ಸಹಾಯಕ್ಕೆ ನೇರವಾಗಿ WhatsApp ಅಥವಾ Call ಮೂಲಕ ಸಂಪರ್ಕಿಸಿ.
         </p>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <a class="btn btn-success" href="https://wa.me/919876543210?text=%F0%9F%9B%B5%20KundaFresh%20Rider%20Help" target="_blank" rel="noopener noreferrer">💬 WhatsApp Support</a>
-          <a class="btn btn-blue" href="tel:9876543210">📞 Call Support</a>
+          <a class="btn btn-success" href="https://wa.me/919108151310?text=Hello%20KundaOne%20Rider%20Support" target="_blank" rel="noopener noreferrer">💬 WhatsApp Help</a>
+          <a class="btn btn-blue" href="tel:9108151310">📞 Call Support</a>
         </div>
       </div>
     </div>
@@ -193,28 +328,169 @@
 
 <script>
   const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
+  const HIDDEN_ADMIN_UPI = "9108151310@axl";
+  const AD_COMMISSION_PER_LEAD = 200;
+
   const ORDERS_KEY = "kundafresh_pro_orders_v1";
   const RIDERS_KEY = "kundafresh_master_riders_v1";
   const RATE_KEY = "kundafresh_rider_rates_v1";
-  const SEL_RIDER_KEY = "kundafresh_selected_rider_id";
+  const AUTH_RIDER_KEY = "kundafresh_authenticated_rider_id";
   const RIDER_SOUND_KEY = "kundafresh_rider_sound_enabled";
   const RIDER_PROFILE_KEY = "kundafresh_rider_profile_v1";
   const RIDER_WITHDRAW_KEY = "kundafresh_rider_withdraws_v1";
+  const SETTLEMENTS_KEY = "kundafresh_rider_upi_settlements_v1";
+  const AD_INQ_KEY = "kundafresh_ad_inquiries_v1";
+  const LEGACY_AD_INQ_KEY = "kundaone_ad_inquiries_v1";
 
   const DEFAULT_RIDERS = [
-    { id: "RIDER_1", code: "KF-R01", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
-    { id: "RIDER_2", code: "KF-R02", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
-    { id: "RIDER_3", code: "KF-R03", zone: "Kundapura - Koteshwara - Tekkatte", verified: false, blocked: false, dutyStatus: "OFFLINE", dutyOnline: false, cashSettledOffset: 0 }
+    { id: "RIDER_1", code: "KO-R01", pin: "1111", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
+    { id: "RIDER_2", code: "KO-R02", pin: "2222", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
+    { id: "RIDER_3", code: "KO-R03", pin: "3333", zone: "Kundapura - Koteshwara - Tekkatte", verified: true, blocked: false, dutyStatus: "OFFLINE", dutyOnline: false, cashSettledOffset: 0 }
   ];
 
   let lastRiderHash = "";
   let seenReadyOrderIds = null;
   let audioCtx = null;
   let latestRiderCoords = null;
+  let failedPinAttempts = 0;
+  let loginLockUntil = 0;
 
   function safeNum(v, fallback = 0) {
     const n = Number(v);
     return Number.isFinite(n) ? n : fallback;
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._rt);
+    window._rt = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  function isUserTyping() {
+    const el = document.activeElement;
+    if (!el) return false;
+    return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+  }
+
+  function getActiveRiderId() {
+    return (sessionStorage.getItem(AUTH_RIDER_KEY) || "").trim();
+  }
+
+  function openMenuSheet() {
+    document.getElementById("menuBackdrop").style.display = "flex";
+  }
+
+  function closeMenuSheet(e) {
+    if (e && e.target && e.target.id !== "menuBackdrop") return;
+    document.getElementById("menuBackdrop").style.display = "none";
+  }
+
+  function selectMenuTab(tabId) {
+    document.getElementById("menuBackdrop").style.display = "none";
+    document.querySelectorAll(".rider-tab").forEach(el => { el.style.display = "none"; });
+    const target = document.getElementById(tabId);
+    if (target) target.style.display = "block";
+    document.querySelectorAll(".menu-item-btn").forEach(b => b.classList.remove("active"));
+    const activeBtn = document.getElementById("mbtn-" + tabId);
+    if (activeBtn) activeBtn.classList.add("active");
+    if (tabId === "tab-profile") loadRiderProfileForm();
+    if (tabId === "tab-earnings") renderRiderWithdraws();
+    renderRiderView();
+  }
+
+  function openCashSettleQuick() {
+    selectMenuTab("tab-home");
+    const box = document.getElementById("cashSettleCard");
+    if (box) {
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function attemptRiderLogin() {
+    unlockAudioContext();
+    const now = Date.now();
+    if (now < loginLockUntil) {
+      const secLeft = Math.ceil((loginLockUntil - now) / 1000);
+      document.getElementById("loginErrorMsg").textContent = `⛔ ಹೆಚ್ಚು ತಪ್ಪು ಪ್ರಯತ್ನಗಳು. ${secLeft} ಸೆಕೆಂಡ್ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.`;
+      return;
+    }
+
+    const rawId = (document.getElementById("loginRiderIdInput")?.value || "").trim().toUpperCase();
+    const inputId = rawId.replace(/\s+/g, "");
+    const inputPin = (document.getElementById("loginRiderPinInput")?.value || "").trim();
+    const errEl = document.getElementById("loginErrorMsg");
+
+    if (!inputId || !inputPin) {
+      if (errEl) errEl.textContent = "Rider ID ಮತ್ತು Security PIN ನಮೂದಿಸಿ.";
+      return;
+    }
+
+    const allRiders = [...DEFAULT_RIDERS, ...getRiders()];
+    const rider = allRiders.find(r =>
+      r && (
+        String(r.id || "").trim().toUpperCase() === inputId ||
+        String(r.code || "").trim().toUpperCase() === inputId
+      )
+    );
+
+    const defRider = DEFAULT_RIDERS.find(d =>
+      d.id.toUpperCase() === inputId || d.code.toUpperCase() === inputId
+    );
+    const validPin = String((rider && rider.pin) || (defRider && defRider.pin) || "1111").trim();
+
+    if (!rider || validPin !== inputPin) {
+      failedPinAttempts += 1;
+      if (failedPinAttempts >= 4) {
+        loginLockUntil = Date.now() + 30000;
+        failedPinAttempts = 0;
+        if (errEl) errEl.textContent = "⛔ 4 ಬಾರಿ ತಪ್ಪು PIN! 30 ಸೆಕೆಂಡ್ Lock ಆಗಿದೆ.";
+      } else {
+        if (errEl) errEl.textContent = `❌ ತಪ್ಪಾದ Rider ID ಅಥವಾ PIN (${failedPinAttempts}/4).`;
+      }
+      return;
+    }
+
+    if (rider.blocked) {
+      if (errEl) errEl.textContent = "🚫 ನಿಮ್ಮ ಐಡಿ Block ಆಗಿದೆ. Admin ಸಂಪರ್ಕಿಸಿ.";
+      return;
+    }
+
+    failedPinAttempts = 0;
+    if (errEl) errEl.textContent = "";
+    sessionStorage.setItem(AUTH_RIDER_KEY, rider.id);
+    document.getElementById("loginRiderPinInput").value = "";
+    seenReadyOrderIds = null;
+    syncAuthScreen();
+    if (latestRiderCoords) rtdbPut(`rider_locations/${rider.id}`, latestRiderCoords);
+    renderRiderView();
+    pullRiderCloud(true);
+    toast(`🔓 ${rider.code} Login ಯಶಸ್ವಿಯಾಗಿದೆ!`);
+  }
+
+  function logoutRiderSession() {
+    sessionStorage.removeItem(AUTH_RIDER_KEY);
+    seenReadyOrderIds = null;
+    document.getElementById("menuBackdrop").style.display = "none";
+    document.getElementById("loginRiderIdInput").value = "";
+    document.getElementById("loginRiderPinInput").value = "";
+    syncAuthScreen();
+    toast("🔒 Logout ಆಗಿದೆ.");
+  }
+
+  function syncAuthScreen() {
+    const rid = getActiveRiderId();
+    const riders = getRiders().filter(Boolean);
+    const valid = rid && riders.some(r => r.id === rid && !r.blocked);
+    document.getElementById("riderLoginScreen").style.display = valid ? "none" : "flex";
+    document.getElementById("riderMainApp").style.display = valid ? "block" : "none";
   }
 
   function isRiderSoundEnabled() {
@@ -227,7 +503,7 @@
     if (!btn) return;
     const on = isRiderSoundEnabled();
     btn.className = `btn btn-sm ${on ? "btn-success" : "btn-danger"}`;
-    btn.textContent = on ? "🔔 Sound ON" : "🔕 Sound OFF";
+    btn.textContent = on ? "🔔" : "🔕";
   }
 
   function unlockAudioContext() {
@@ -278,7 +554,6 @@
         osc1.stop(start + 0.42);
         osc2.stop(start + 0.42);
       }
-
       if (navigator.vibrate) navigator.vibrate([350, 150, 350, 150, 450]);
     } catch (e) {}
   }
@@ -290,9 +565,9 @@
     updateRiderSoundBtnUI();
     if (next) {
       playBigSirenAlert(2);
-      toast("🔔 Rider Big Alert Sound ON ಆಗಿದೆ!");
+      toast("🔔 Alert Sound ON");
     } else {
-      toast("🔕 Rider Alert Sound OFF ಆಗಿದೆ.");
+      toast("🔕 Alert Sound OFF");
     }
   }
 
@@ -315,32 +590,18 @@
         if (gpsEl) {
           gpsEl.innerHTML = `${lat}, ${lng} • <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">My Map</a> (${latestRiderCoords.updatedAt})`;
         }
-        const rid = document.getElementById("riderSelect")?.value || localStorage.getItem(SEL_RIDER_KEY);
+        const rid = getActiveRiderId();
         if (rid) rtdbPut(`rider_locations/${rid}`, latestRiderCoords);
       },
       () => {
-        if (gpsEl) gpsEl.textContent = "Location Permission Allow ಮಾಡಿ (Live GPS)";
+        if (gpsEl) gpsEl.textContent = "Location Permission Allow ಮಾಡಿ";
       },
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
     );
   }
 
-  function isUserTyping() {
-    const el = document.activeElement;
-    if (!el) return false;
-    return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
-  }
-
-  function toast(msg) {
-    const el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.style.display = "block";
-    clearTimeout(window._rt);
-    window._rt = setTimeout(() => { el.style.display = "none"; }, 2200);
-  }
-
   async function rtdbPut(path, val) {
+    if (!RTDB_BASE) return;
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
@@ -355,14 +616,25 @@
   }
 
   async function rtdbGet(path) {
+    if (!RTDB_BASE) return null;
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
       const res = await fetch(`${RTDB_BASE}/${path}.json`, { signal: controller.signal });
       clearTimeout(timer);
       if (!res.ok) return null;
-      return await res.json();
+      const d = await res.json();
+      return d && !d.error ? d : null;
     } catch (e) { return null; }
+  }
+
+  function normalizeArr(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "object") {
+      return Object.entries(val).map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : null)).filter(Boolean);
+    }
+    return [];
   }
 
   function mergeById(localArr, cloudArr, keyField = "id") {
@@ -386,7 +658,7 @@
   }
 
   function checkAndTriggerReadyPickupAlert(ordersList) {
-    const rid = document.getElementById("riderSelect")?.value || localStorage.getItem(SEL_RIDER_KEY) || "";
+    const rid = getActiveRiderId();
     if (!rid || !Array.isArray(ordersList)) return;
 
     const readyIds = ordersList
@@ -408,49 +680,108 @@
         banner.style.display = "block";
       }
       playBigSirenAlert(3);
-      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Ready for Pickup ಆಗಿದೆ!`);
+      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Ready for Pickup!`);
     }
   }
 
   async function pullRiderCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
-    const [orders, riders, rates, cloudRiderWd] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates"), rtdbGet("rider_withdraws")
+    const [rawOrders, rawRiders, rates, rawRiderWd, rawSetts, rawAds] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates"), rtdbGet("rider_withdraws"), rtdbGet("rider_upi_settlements"), rtdbGet("ad_inquiries")
     ]);
-    if (Array.isArray(orders)) {
+    const orders = normalizeArr(rawOrders);
+    const riders = normalizeArr(rawRiders);
+    const cloudRiderWd = normalizeArr(rawRiderWd);
+    const cloudSetts = normalizeArr(rawSetts);
+    const cloudAds = normalizeArr(rawAds);
+
+    if (orders.length) {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
       checkAndTriggerReadyPickupAlert(orders);
     }
-    if (Array.isArray(riders) && riders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
+    if (riders.length) {
+      const localRiders = getRiders();
+      const mergedRiders = riders.map(cr => {
+        const lr = localRiders.find(x => x && x.id === cr.id);
+        const dr = DEFAULT_RIDERS.find(x => x && x.id === cr.id);
+        return {
+          ...(dr || {}),
+          ...(lr || {}),
+          ...cr,
+          pin: (cr && String(cr.pin || "").trim()) || (lr && String(lr.pin || "").trim()) || (dr && String(dr.pin || "").trim()) || "1111"
+        };
+      });
+      localStorage.setItem(RIDERS_KEY, JSON.stringify(mergedRiders));
+    }
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
-    if (Array.isArray(cloudRiderWd)) localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(cloudRiderWd));
+    if (cloudRiderWd.length) localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(cloudRiderWd));
+    if (cloudSetts.length) localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(cloudSetts));
 
-    const snap = JSON.stringify({ orders, riders, rates, cloudRiderWd });
+    let mergedAds = getAdInquiries();
+    if (cloudAds.length) {
+      mergedAds = mergeById(mergedAds, cloudAds, "id");
+      localStorage.setItem(AD_INQ_KEY, JSON.stringify(mergedAds));
+      localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(mergedAds));
+    }
+
+    const snap = JSON.stringify({ orders, riders, rates, cloudRiderWd, cloudSetts, mergedAds });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
+      syncAuthScreen();
       renderRiderView();
-      if (document.getElementById("riderMenuModal")?.classList.contains("open")) {
-        renderRiderHistory();
-        renderRiderWithdraws();
-      }
     }
   }
 
   function getRiders() {
     const raw = localStorage.getItem(RIDERS_KEY);
     if (!raw) { localStorage.setItem(RIDERS_KEY, JSON.stringify(DEFAULT_RIDERS)); return [...DEFAULT_RIDERS]; }
-    try { const a = JSON.parse(raw); return Array.isArray(a) && a.length ? a : [...DEFAULT_RIDERS]; } catch (e) { return [...DEFAULT_RIDERS]; }
+    try { const a = normalizeArr(JSON.parse(raw)); return a.length ? a : [...DEFAULT_RIDERS]; } catch (e) { return [...DEFAULT_RIDERS]; }
+  }
+
+  function saveRiders(a) {
+    localStorage.setItem(RIDERS_KEY, JSON.stringify(a));
+    rtdbPut("riders", a);
   }
 
   function getOrders() {
-    try { const a = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    try { return normalizeArr(JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]")); } catch (e) { return []; }
   }
 
   async function saveOrders(a) {
-    const cloudO = await rtdbGet("orders");
-    const merged = mergeById(a, cloudO, "id");
+    const cloudO = normalizeArr(await rtdbGet("orders"));
+    const merged = cloudO.length ? mergeById(a, cloudO, "id") : a;
     localStorage.setItem(ORDERS_KEY, JSON.stringify(merged));
     await rtdbPut("orders", merged);
+  }
+
+  function getSettlements() {
+    try { return normalizeArr(JSON.parse(localStorage.getItem(SETTLEMENTS_KEY) || "[]")); } catch (e) { return []; }
+  }
+
+  function saveSettlements(a) {
+    localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(a));
+    rtdbPut("rider_upi_settlements", a);
+  }
+
+  function getRiderWithdraws() {
+    try { return normalizeArr(JSON.parse(localStorage.getItem(RIDER_WITHDRAW_KEY) || "[]")); } catch (e) { return []; }
+  }
+
+  function getAdInquiries() {
+    try {
+      const a = normalizeArr(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]"));
+      if (a.length) return a;
+      return normalizeArr(JSON.parse(localStorage.getItem(LEGACY_AD_INQ_KEY) || "[]"));
+    } catch (e) { return []; }
+  }
+
+  async function saveAdInquiries(newOrFullList) {
+    const cloudList = normalizeArr(await rtdbGet("ad_inquiries"));
+    const merged = cloudList.length ? mergeById(newOrFullList, cloudList, "id") : newOrFullList;
+    localStorage.setItem(AD_INQ_KEY, JSON.stringify(merged));
+    localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(merged));
+    await rtdbPut("ad_inquiries", merged);
+    return merged;
   }
 
   function getRates() {
@@ -462,6 +793,109 @@
 
   function calcRiderPayout(o, rates) {
     return Math.round(rates.base + (Math.max(0, safeNum(o.distanceKm, 3.5)) * rates.perKm));
+  }
+
+  function extractDateStr(raw) {
+    const d = raw ? new Date(raw) : new Date();
+    if (!isNaN(d.getTime())) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${day}-${m}-${y}`;
+    }
+    const t = new Date();
+    return `${String(t.getDate()).padStart(2, "0")}-${String(t.getMonth() + 1).padStart(2, "0")}-${t.getFullYear()}`;
+  }
+
+  function calcCashOnHand(rider) {
+    const orders = getOrders();
+    const grossCod = orders
+      .filter(o => o && o.assignedRider === rider.id && o.status === "Delivered" && (o.paymentMethod || "COD") === "COD")
+      .reduce((sum, o) => sum + Math.max(0, safeNum(o.total, 0)), 0);
+
+    const upiSettledSum = getSettlements()
+      .filter(s => s && s.riderId === rider.id)
+      .reduce((sum, s) => sum + Math.max(0, safeNum(s.amount, 0)), 0);
+
+    const adminOffset = Math.max(0, safeNum(rider.cashSettledOffset, 0));
+    const totalSettled = Math.max(upiSettledSum, adminOffset);
+
+    return {
+      grossCod,
+      settled: totalSettled,
+      cashOnHand: Math.max(0, grossCod - totalSettled)
+    };
+  }
+
+  function calcEarningsBreakdown(rider) {
+    const rates = getRates();
+    const orders = getOrders().filter(o => o && o.assignedRider === rider.id && o.status === "Delivered");
+    const myAds = getAdInquiries().filter(a => a && (a.riderId === rider.id || a.refUser === rider.code));
+
+    const dateMap = new Map();
+    orders.forEach(o => {
+      const pay = calcRiderPayout(o, rates);
+      const dt = extractDateStr(o.deliveredAt || o.createdAt);
+      if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
+      const row = dateMap.get(dt);
+      row.deliveryPay += pay;
+      row.count += 1;
+    });
+
+    myAds.forEach(a => {
+      const comm = Math.max(0, safeNum(a.commissionEarned, AD_COMMISSION_PER_LEAD));
+      const dt = extractDateStr(a.createdAt);
+      if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
+      const row = dateMap.get(dt);
+      row.adComm += comm;
+    });
+
+    const deliveryTotal = orders.reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+    const adCommTotal = myAds.reduce((s, a) => s + Math.max(0, safeNum(a.commissionEarned, AD_COMMISSION_PER_LEAD)), 0);
+    const grossEarnings = deliveryTotal + adCommTotal;
+
+    const withdrawn = getRiderWithdraws()
+      .filter(w => w && w.riderId === rider.id && w.status !== "Rejected")
+      .reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
+
+    const availableEarnings = Math.max(0, grossEarnings - withdrawn);
+    const dateRows = Array.from(dateMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+
+    return { deliveryTotal, adCommTotal, grossEarnings, withdrawn, availableEarnings, dateRows };
+  }
+
+  function payWithUpiAndSettle() {
+    const rid = getActiveRiderId();
+    const riders = getRiders();
+    const rider = riders.find(r => r && r.id === rid);
+    if (!rider) return;
+
+    const cashInfo = calcCashOnHand(rider);
+    const amt = Math.max(1, safeNum(document.getElementById("upiPayAmountInput").value, 0));
+
+    if (!amt) { toast("ಕಳುಹಿಸುವ ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
+    if (amt > cashInfo.cashOnHand) { toast(`Cash on Hand (₹${cashInfo.cashOnHand}) ಗಿಂತ ಹೆಚ್ಚಿನ ಮೊತ್ತಕ್ಕೆ ಆಗುವುದಿಲ್ಲ.`); return; }
+
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(HIDDEN_ADMIN_UPI)}&pn=${encodeURIComponent("KundaOne")}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent("COD " + rider.code)}`;
+    window.location.href = upiUrl;
+
+    const settlements = getSettlements();
+    settlements.unshift({
+      id: "SET_" + Date.now(),
+      riderId: rider.id,
+      riderCode: rider.code,
+      amount: amt,
+      dateStr: extractDateStr(new Date()),
+      paidAt: new Date().toLocaleString()
+    });
+    saveSettlements(settlements);
+
+    rider.cashSettledOffset = Math.max(0, safeNum(rider.cashSettledOffset, 0)) + amt;
+    saveRiders(riders);
+
+    document.getElementById("upiPayAmountInput").value = "";
+    renderRiderView();
+    toast("Cash Settled");
   }
 
   function getRiderProfile() {
@@ -487,52 +921,6 @@
     toast("Rider Profile ಸೇವ್ ಆಗಿದೆ!");
   }
 
-  function openRiderMenuModal(tab = "profile") {
-    loadRiderProfileForm();
-    switchRiderMenuTab(tab);
-    document.getElementById("riderMenuModal").classList.add("open");
-  }
-
-  function closeRiderMenuModal() {
-    document.getElementById("riderMenuModal").classList.remove("open");
-  }
-
-  function switchRiderMenuTab(tab) {
-    ["profile", "history", "withdraw", "help"].forEach(t => {
-      document.getElementById("rmpane-" + t).style.display = t === tab ? "block" : "none";
-      document.getElementById("rmtab-" + t).classList.toggle("active", t === tab);
-    });
-    if (tab === "profile") loadRiderProfileForm();
-    if (tab === "history") renderRiderHistory();
-    if (tab === "withdraw") renderRiderWithdraws();
-  }
-
-  function renderRiderHistory() {
-    const rid = document.getElementById("riderSelect")?.value || "";
-    const rates = getRates();
-    const doneOrders = getOrders().filter(Boolean).filter(o => o.assignedRider === rid && o.status === "Delivered");
-    const box = document.getElementById("riderHistoryBox");
-    if (!doneOrders.length) {
-      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ Delivered History ಇಲ್ಲ.</p>";
-      return;
-    }
-    box.innerHTML = doneOrders.map(o => `
-      <div class="order-card">
-        <div class="row-flex">
-          <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${calcRiderPayout(o, rates)}</span></b>
-          <span class="pill ok">Delivered</span>
-        </div>
-        <small style="color:var(--muted); display:block; margin-top:3px;">
-          ಗ್ರಾಹಕ: ${esc(o.name)} • ${Math.max(0, safeNum(o.distanceKm, 3.5))} km • Order ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})
-        </small>
-      </div>
-    `).join("");
-  }
-
-  function getRiderWithdraws() {
-    try { const a = JSON.parse(localStorage.getItem(RIDER_WITHDRAW_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
-  }
-
   function toggleRiderWdFields() {
     const m = document.getElementById("rWdMethod").value;
     document.getElementById("rWdUpiBox").style.display = m === "UPI" ? "block" : "none";
@@ -540,43 +928,41 @@
   }
 
   function renderRiderWithdraws() {
-    const rid = document.getElementById("riderSelect")?.value || "";
-    const rates = getRates();
-    const earned = getOrders().filter(Boolean).filter(o => o.assignedRider === rid && o.status === "Delivered").reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+    const rid = getActiveRiderId();
+    const rider = getRiders().find(r => r && r.id === rid);
+    if (!rider) return;
+    const earn = calcEarningsBreakdown(rider);
     const mineWd = getRiderWithdraws().filter(w => w && w.riderId === rid && w.status !== "Rejected");
-    const used = mineWd.reduce((s, w) => s + safeNum(w.amount, 0), 0);
-    const avail = Math.max(0, earned - used);
 
-    document.getElementById("riderAvailBal").textContent = "₹" + avail;
-    document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earned} • Withdrawn/Pending: ₹${used}`;
+    document.getElementById("riderAvailBal").textContent = "₹" + earn.availableEarnings;
+    document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earn.grossEarnings} • Withdrawn/Pending: ₹${earn.withdrawn}`;
 
     const box = document.getElementById("riderWdListBox");
     if (!mineWd.length) {
       box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Withdrawal ವಿನಂತಿಗಳಿಲ್ಲ.</small>";
     } else {
       box.innerHTML = mineWd.map(w => `
-        <div class="order-card">
-          <div class="row-flex">
-            <b>₹${safeNum(w.amount, 0)} • ${esc(w.method || "UPI")}</b>
-            <span class="pill ${w.status === "Paid" ? "ok" : ""}">${esc(w.status || "Pending")}</span>
-          </div>
-          <small style="color:var(--muted); display:block; margin-top:3px;">${esc(w.destSummary || "")} • ${esc(w.createdAt || "")}</small>
+        <div class="list-item row-flex">
+          <div><b>₹${safeNum(w.amount, 0)}</b> • ${esc(w.destSummary || "")} <small style="color:var(--muted);">• ${esc(w.createdAt || "")}</small></div>
+          <span class="pill ${w.status === "Paid" ? "ok" : ""}">${esc(w.status || "Pending")}</span>
         </div>
       `).join("");
     }
   }
 
   async function submitRiderWithdraw() {
-    const rid = document.getElementById("riderSelect")?.value || "";
-    if (!rid) return;
+    const rid = getActiveRiderId();
+    const rider = getRiders().find(r => r && r.id === rid);
+    if (!rider) return;
+
+    const earn = calcEarningsBreakdown(rider);
     const amt = Math.round(safeNum(document.getElementById("rWdAmount").value, 0));
     const method = document.getElementById("rWdMethod").value;
-    const rates = getRates();
-    const earned = getOrders().filter(Boolean).filter(o => o.assignedRider === rid && o.status === "Delivered").reduce((s, o) => s + calcRiderPayout(o, rates), 0);
-    const used = getRiderWithdraws().filter(w => w && w.riderId === rid && w.status !== "Rejected").reduce((s, w) => s + safeNum(w.amount, 0), 0);
-    const avail = Math.max(0, earned - used);
 
-    if (amt <= 0 || amt > avail) { toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${avail} ಮಾತ್ರ.`); return; }
+    if (amt <= 0 || amt > earn.availableEarnings) {
+      toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${earn.availableEarnings} ಮಾತ್ರ.`);
+      return;
+    }
 
     let destSummary = "";
     if (method === "UPI") {
@@ -592,12 +978,12 @@
     }
 
     const p = getRiderProfile();
-    const cloudList = Array.isArray(await rtdbGet("rider_withdraws")) ? await rtdbGet("rider_withdraws") : getRiderWithdraws();
-    const list = Array.isArray(cloudList) ? [...cloudList] : [];
+    const cloudList = normalizeArr(await rtdbGet("rider_withdraws"));
+    const list = cloudList.length ? [...cloudList] : [...getRiderWithdraws()];
     list.unshift({
       id: "RWD-" + Math.floor(1000 + Math.random() * 9000),
       riderId: rid,
-      riderName: p.name || rid,
+      riderName: p.name || rider.code,
       riderPhone: p.phone || "",
       amount: amt,
       method,
@@ -609,21 +995,51 @@
     await rtdbPut("rider_withdraws", list);
     document.getElementById("rWdAmount").value = "";
     renderRiderWithdraws();
-    toast(`₹${amt} Rider Withdraw ವಿನಂತಿ ಸಲ್ಲಿಕೆಯಾಗಿದೆ!`);
+    toast(`₹${amt} Withdraw ವಿನಂತಿ ಸಲ್ಲಿಕೆಯಾಗಿದೆ!`);
   }
 
-  function saveRiderSelection() {
-    unlockAudioContext();
-    const rid = document.getElementById("riderSelect").value;
-    localStorage.setItem(SEL_RIDER_KEY, rid);
-    seenReadyOrderIds = null;
-    if (latestRiderCoords && rid) rtdbPut(`rider_locations/${rid}`, latestRiderCoords);
+  async function submitRiderAdLead() {
+    const rid = getActiveRiderId();
+    const rider = getRiders().find(r => r && r.id === rid);
+    if (!rider) return;
+
+    const biz = (document.getElementById("adBizNameInput")?.value || "").trim();
+    const phone = (document.getElementById("adBizPhoneInput")?.value || "").trim();
+    const offer = (document.getElementById("adOfferInput")?.value || "Ad Lead").trim();
+
+    if (!biz || !phone) {
+      toast("ಅಂಗಡಿ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const newLead = {
+      id: "AD_" + Date.now(),
+      riderId: rider.id,
+      refUser: rider.code,
+      source: "Delivery Boy App",
+      biz,
+      phone,
+      offer,
+      commissionEarned: AD_COMMISSION_PER_LEAD,
+      status: "Pending",
+      createdAt: new Date().toLocaleString()
+    };
+
+    const currentList = getAdInquiries();
+    const updatedList = [newLead, ...currentList];
+    await saveAdInquiries(updatedList);
+
+    if (document.getElementById("adBizNameInput")) document.getElementById("adBizNameInput").value = "";
+    if (document.getElementById("adBizPhoneInput")) document.getElementById("adBizPhoneInput").value = "";
+    if (document.getElementById("adOfferInput")) document.getElementById("adOfferInput").value = "";
+
     renderRiderView();
+    toast(`+₹${AD_COMMISSION_PER_LEAD} Commission ಸೇರಿಸಲಾಗಿದೆ & Admin ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ!`);
   }
 
   async function toggleRiderDuty() {
     unlockAudioContext();
-    const rid = document.getElementById("riderSelect").value;
+    const rid = getActiveRiderId();
     const riders = getRiders();
     const r = riders.find(x => x && x.id === rid);
     if (!r) return;
@@ -633,38 +1049,82 @@
     const nextOn = !isCurrentlyOn;
     r.dutyStatus = nextOn ? "ON_DUTY" : "OFFLINE";
     r.dutyOnline = nextOn;
-    localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
-    await rtdbPut("riders", riders);
+    saveRiders(riders);
     renderRiderView();
-    toast(nextOn ? "🟢 ನೀವು ಈಗ DUTY ON ಇದ್ದೀರಿ!" : "⚫ ನೀವು ಈಗ DUTY OFF (Offline) ಇದ್ದೀರಿ.");
+    toast(nextOn ? "🟢 ನೀವು ಈಗ DUTY ON ಇದ್ದೀರಿ!" : "⚫ ನೀವು ಈಗ DUTY OFF ಇದ್ದೀರಿ.");
   }
 
-  async function updateRiderOrderStatus(oid, st) {
+  function getOrderEtaInfo(order) {
+    const distKm = Math.max(1, safeNum(order.distanceKm, 3.5));
+    const allowedMinutes = Math.max(10, Math.round(distKm * 4 + 5));
+    const activeStates = ["Picked Up", "Out for Delivery", "Accepted"];
+    if (!activeStates.includes(order.status)) {
+      return { isLate: false, text: `⏱️ Target: ~${allowedMinutes} mins (${distKm} km)` };
+    }
+    const startTs = safeNum(order.pickedUpAtTs || order.acceptedAtTs || order.createdTs, 0);
+    if (!startTs) return { isLate: false, text: `⏱️ Target: ${allowedMinutes} mins (${distKm} km)` };
+    const elapsedMins = Math.floor((Date.now() - startTs) / 60000);
+    if (elapsedMins > allowedMinutes) {
+      return { isLate: true, text: `🚨 LATE BY ${elapsedMins - allowedMinutes} MINS! (Target: ${allowedMinutes}m)` };
+    }
+    return { isLate: false, text: `⏱️ On Time • ${Math.max(0, allowedMinutes - elapsedMins)} mins ಬಾಕಿ (Target: ${allowedMinutes}m)` };
+  }
+
+  async function markRiderPickedUp(oid) {
     unlockAudioContext();
     stopReadyAlert();
     const orders = getOrders();
     const o = orders.find(x => x && x.id === oid);
     if (!o) return;
-    o.status = st;
+    o.status = "Out for Delivery";
+    if (!o.pickedUpAtTs) o.pickedUpAtTs = Date.now();
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
     await saveOrders(orders);
     renderRiderView();
-    toast(`ಆರ್ಡರ್ #${oid} — ${st}`);
+    toast(`ಆರ್ಡರ್ #${oid} — Out for Delivery!`);
+  }
+
+  async function verifyOtpAndDeliver(oid) {
+    unlockAudioContext();
+    stopReadyAlert();
+    const orders = getOrders();
+    const o = orders.find(x => x && x.id === oid);
+    if (!o) return;
+
+    const enteredOtp = (document.getElementById(`otpInput_${oid}`)?.value || "").trim();
+    const expectedOtp = String(o.deliveryOtp || "").trim();
+
+    if (expectedOtp) {
+      if (!enteredOtp || enteredOtp !== expectedOtp) {
+        toast("❌ ತಪ್ಪಾದ Delivery OTP! ಗ್ರಾಹಕರ 4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.");
+        return;
+      }
+    }
+
+    o.status = "Delivered";
+    o.otpVerified = true;
+    o.deliveredAt = new Date().toLocaleString();
+    if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
+    await saveOrders(orders);
+    renderRiderView();
+    toast(`✅ OTP Verified! ಆರ್ಡರ್ #${oid} Delivered ಆಗಿದೆ!`);
   }
 
   function renderRiderView() {
     updateRiderSoundBtnUI();
+    const rid = getActiveRiderId();
     const riders = getRiders().filter(Boolean);
-    const sel = document.getElementById("riderSelect");
-    const saved = localStorage.getItem(SEL_RIDER_KEY);
-    const chosenId = (saved && riders.some(r => r.id === saved)) ? saved : (riders[0]?.id || "");
-    sel.innerHTML = riders.map(r => `<option value="${esc(r.id)}">${esc(r.code)} (${esc(r.id)}) — ${esc(r.zone)}</option>`).join("");
-    sel.value = chosenId;
+    const rider = riders.find(r => r.id === rid);
+    if (!rider) return;
 
-    const rider = riders.find(r => r.id === chosenId) || riders[0];
+    const lockedLabel = document.getElementById("lockedRiderLabel");
+    if (lockedLabel) {
+      lockedLabel.textContent = `${rider.code} (${rider.id}) — ${rider.zone}`;
+    }
+
     const dutyBtn = document.getElementById("dutyToggleBtn");
     const dutyLabel = document.getElementById("dutyToggleLabel");
-    const isDutyOn = rider && !rider.blocked && (rider.dutyStatus !== "OFFLINE" && rider.dutyOnline !== false);
+    const isDutyOn = !rider.blocked && (rider.dutyStatus !== "OFFLINE" && rider.dutyOnline !== false);
     if (dutyBtn && dutyLabel) {
       dutyBtn.className = `duty-pill ${isDutyOn ? "duty-on" : "duty-off"}`;
       dutyLabel.textContent = isDutyOn ? "DUTY ON" : "DUTY OFF";
@@ -673,23 +1133,17 @@
     const notice = document.getElementById("riderNotice");
     const badge = document.getElementById("riderStatusBadge");
 
-    if (!rider || rider.blocked) {
+    if (rider.blocked) {
       notice.innerHTML = `<div class="alert-banner">🚫 ನಿಮ್ಮ ಐಡಿ Block ಆಗಿದೆ. ದಯವಿಟ್ಟು Admin ಸಂಪರ್ಕಿಸಿ.</div>`;
       badge.innerHTML = `<span class="pill bad">BLOCKED</span>`;
       document.getElementById("riderTasksBox").innerHTML = "";
-      document.getElementById("rJobs").textContent = "0";
-      document.getElementById("rDone").textContent = "0";
-      document.getElementById("rEarn").textContent = "₹0";
       return;
     }
 
     if (!rider.verified) {
-      notice.innerHTML = `<div class="alert-banner">⚠️ ನಿಮ್ಮ ಖಾತೆ ಇನ್ನೂ Admin Verify ಮಾಡಿಲ್ಲ. Verify ಆದ ನಂತರವೇ ಆರ್ಡರ್‌ಗಳು ಲಭ್ಯವಾಗುತ್ತವೆ.</div>`;
+      notice.innerHTML = `<div class="alert-banner">⚠️ ನಿಮ್ಮ ಖಾತೆ ಇನ್ನೂ Admin Verify ಮಾಡಿಲ್ಲ.</div>`;
       badge.innerHTML = `<span class="pill">UNVERIFIED</span>`;
       document.getElementById("riderTasksBox").innerHTML = "";
-      document.getElementById("rJobs").textContent = "0";
-      document.getElementById("rDone").textContent = "0";
-      document.getElementById("rEarn").textContent = "₹0";
       return;
     }
 
@@ -698,58 +1152,111 @@
 
     const rates = getRates();
     const myOrders = getOrders().filter(Boolean).filter(o => o.assignedRider === rider.id);
-    const activeOrders = myOrders.filter(o => o.status !== "Delivered");
+    const activeOrders = myOrders.filter(o => o.status !== "Delivered" && o.status !== "Cancelled");
     if (!myOrders.some(o => o.status === "Ready for Pickup")) stopReadyAlert();
 
     const doneOrders = myOrders.filter(o => o.status === "Delivered");
-    const earned = doneOrders.reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+    const cashInfo = calcCashOnHand(rider);
+    const earn = calcEarningsBreakdown(rider);
 
     document.getElementById("rJobs").textContent = String(activeOrders.length);
     document.getElementById("rDone").textContent = String(doneOrders.length);
-    document.getElementById("rEarn").textContent = "₹" + earned;
+    document.getElementById("rCash").textContent = "₹" + cashInfo.cashOnHand;
+    document.getElementById("rEarn").textContent = "₹" + earn.availableEarnings;
+    document.getElementById("cashBadge").textContent = `Cash on Hand: ₹${cashInfo.cashOnHand}`;
 
+    let anyLate = false;
     const box = document.getElementById("riderTasksBox");
     if (!activeOrders.length) {
       box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ನಿಮಗೆ ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ Active Delivery Task ಇಲ್ಲ.</p>";
-      return;
+    } else {
+      box.innerHTML = activeOrders.map(o => {
+        const payout = calcRiderPayout(o, rates);
+        const km = Math.max(0, safeNum(o.distanceKm, 3.5));
+        const isReady = o.status === "Ready for Pickup";
+        const eta = getOrderEtaInfo(o);
+        if (eta.isLate) anyLate = true;
+        const mapQuery = (o.lat && o.lng) ? `${o.lat},${o.lng}` : `${o.addr || ""}, ${o.zone || ""}`;
+        const mapHref = `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`;
+        const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+
+        return `
+          <div class="order-card ${eta.isLate ? "is-late" : ""}" style="${isReady && !eta.isLate ? "border-color:#eab308; background:#fefce8;" : ""}">
+            <div class="row-flex">
+              <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${payout}</span> (${km} km)</b>
+              <span class="pill ${eta.isLate ? "late" : (isReady ? "ok" : "")}">${isReady ? "📦 READY FOR PICKUP" : esc(o.status)}</span>
+            </div>
+            <div style="margin-top:4px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
+            <small style="color:var(--muted); display:block;">📍 ${esc(o.addr || "")} (${esc(o.zone || "")}) • Bill: ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small>
+            <div style="margin-top:5px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.cut)}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+            ${o.note ? `<div class="order-note">📝 Note: ${esc(o.note)}</div>` : ""}
+            <div class="timer-tag ${eta.isLate ? "timer-late" : "timer-ok"}">${esc(eta.text)}</div>
+
+            <div class="otp-verify-box">
+              <span style="font-size:0.76rem; font-weight:800; color:#166534;">🔐 Customer OTP:</span>
+              <input type="tel" id="otpInput_${esc(o.id)}" maxlength="4" inputmode="numeric" placeholder="4-Digit">
+              <button type="button" class="btn btn-sm btn-success" onclick="verifyOtpAndDeliver('${esc(o.id)}')">✓ Verify OTP & Deliver</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              ${o.status !== "Out for Delivery" ? `<button type="button" class="btn btn-sm btn-blue" onclick="markRiderPickedUp('${esc(o.id)}')">🚚 Picked Up / Out for Delivery</button>` : ""}
+              <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-accent">🗺️ Navigate Map</a>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    box.innerHTML = activeOrders.map(o => {
-      const payout = calcRiderPayout(o, rates);
-      const km = Math.max(0, safeNum(o.distanceKm, 3.5));
-      const isReady = o.status === "Ready for Pickup";
-      const mapQuery = (o.lat && o.lng) ? `${o.lat},${o.lng}` : `${o.addr || ""}, ${o.zone || ""}`;
-      const mapHref = `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`;
-      const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+    const lateBanner = document.getElementById("lateGlobalAlert");
+    if (lateBanner) {
+      lateBanner.style.display = anyLate ? "block" : "none";
+      if (anyLate) playBigSirenAlert(1);
+    }
 
-      return `
-        <div class="order-card" style="${isReady ? "border-color:#eab308; background:#fefce8;" : ""}">
-          <div class="row-flex">
-            <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${payout}</span> (${km} km)</b>
-            <span class="pill ${isReady ? "ok" : ""}">${isReady ? "📦 READY FOR PICKUP" : esc(o.status)}</span>
+    // Date-wise Earnings
+    const dwBox = document.getElementById("dateWiseEarningsBox");
+    if (dwBox) {
+      dwBox.innerHTML = !earn.dateRows.length
+        ? "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ ದಿನಾಂಕದ Earnings ದಾಖಲಾಗಿಲ್ಲ.</p>"
+        : earn.dateRows.map(r => `
+          <div class="list-item row-flex">
+            <div><b>📅 ${esc(r.date)}</b> • <small style="color:var(--muted);">Orders: ${r.count} • Delivery: ₹${r.deliveryPay} • Ads: ₹${r.adComm}</small></div>
+            <b style="color:var(--success);">₹${r.deliveryPay + r.adComm}</b>
           </div>
-          <div style="margin-top:4px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
-          <small style="color:var(--muted); display:block;">📍 ${esc(o.addr || "")} (${esc(o.zone || "")}) • Bill: ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small>
-          <div style="margin-top:5px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.cut)}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
-          ${o.note ? `<div class="order-note">📝 Note: ${esc(o.note)}</div>` : ""}
-          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-            ${o.status !== "Out for Delivery" ? `<button type="button" class="btn btn-sm btn-blue" onclick="updateRiderOrderStatus('${esc(o.id)}', 'Out for Delivery')">🚚 Picked Up / Out for Delivery</button>` : ""}
-            <button type="button" class="btn btn-sm btn-success" onclick="updateRiderOrderStatus('${esc(o.id)}', 'Delivered')">✓ Delivered</button>
-            <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-accent">🗺️ Navigate Map</a>
-          </div>
+        `).join("");
+    }
+
+    // History (Delivered + Cash Settlements)
+    const setts = getSettlements().filter(s => s && s.riderId === rider.id);
+    const histBox = document.getElementById("riderHistoryBox");
+    if (histBox) {
+      const settHtml = setts.map(s => `<div class="list-item row-flex"><div><b>Cash Settled: ₹${safeNum(s.amount, 0)}</b> <small style="color:var(--muted);">• ${esc(s.paidAt || "")}</small></div><span class="pill live">Cash Settled</span></div>`).join("");
+      const ordHtml = doneOrders.map(o => `<div class="list-item row-flex"><div><b>Delivered #${esc(o.id)}</b> • ${esc(o.name || "")} <small style="color:var(--muted);">• ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small></div><span class="pill live">Delivered</span></div>`).join("");
+      histBox.innerHTML = (settHtml + ordHtml) || "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ History ಇಲ್ಲ.</p>";
+    }
+
+    // Rider Ads Leads
+    const myAds = getAdInquiries().filter(a => a && (a.riderId === rider.id || a.refUser === rider.code));
+    const adsBox = document.getElementById("riderAdLeadsBox");
+    if (adsBox) {
+      adsBox.innerHTML = myAds.map(a => `
+        <div class="list-item row-flex">
+          <div><b>${esc(a.biz)}</b> (${esc(a.phone)}) <small style="color:var(--muted);">• ${esc(a.offer || "")}</small></div>
+          <span class="pill live">+₹${safeNum(a.commissionEarned, AD_COMMISSION_PER_LEAD)}</span>
         </div>
-      `;
-    }).join("");
-  }
+      `).join("");
+    }
 
-  function esc(s) {
-    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    if (document.getElementById("tab-earnings")?.style.display === "block") {
+      renderRiderWithdraws();
+    }
   }
 
   document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
   document.addEventListener("keydown", unlockAudioContext, { passive: true });
   window.addEventListener("error", () => {});
   window.addEventListener("unhandledrejection", () => {});
+  syncAuthScreen();
   startRiderLiveGps();
   renderRiderView();
   pullRiderCloud(true);
