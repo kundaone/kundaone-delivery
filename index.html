@@ -257,7 +257,7 @@
         <div class="wallet-box">
           <small>Available Rider Earnings</small>
           <b id="riderAvailBal">₹0</b>
-          <small id="riderWdSub" style="margin-top:4px;">Total Earned: ₹0 • Withdrawn/Pending: ₹0</small>
+          <small id="riderWdSub" style="margin-top:4px;">Total Earned: ₹0 • Paid: ₹0 • Pending: ₹0</small>
         </div>
 
         <label>Withdraw ಮೊತ್ತ (₹) *</label>
@@ -788,21 +788,21 @@
     let changed = false;
 
     myWd.forEach(w => {
-      if (!w) return;
+      if (!w || w.riderId !== rider.id) return;
       const hit =
-        adminWdList.find(a => a && String(a.id) === String(w.id)) ||
+        adminWdList.find(a => a && String(a.id) === String(w.id) && a.status === "Paid") ||
         adminWdList.find(a =>
           a &&
           a.status === "Paid" &&
           Number(a.amount || 0) === Number(w.amount || 0) &&
           (
+            String(a.riderId || "").toUpperCase() === String(rider.id || "").toUpperCase() ||
             String(a.riderCode || "").toUpperCase() === String(rider.code || "").toUpperCase() ||
-            String(a.riderName || "").toUpperCase() === String(rider.code || "").toUpperCase() ||
-            (w.destSummary && String(a.destSummary || "").toLowerCase().includes(String(w.destSummary).replace(/^UPI:\s*/i, "").toLowerCase()))
+            String(a.riderName || "").toUpperCase() === String(rider.code || "").toUpperCase()
           )
         );
 
-      if (hit && hit.status === "Paid" && w.status !== "Paid") {
+      if (hit && w.status !== "Paid") {
         w.status = "Paid";
         w.paidAt = hit.paidAt || new Date().toLocaleString();
         changed = true;
@@ -811,6 +811,7 @@
 
     if (changed) {
       localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(myWd));
+      rtdbPut("rider_withdraws", myWd);
     }
   }
 
@@ -965,14 +966,19 @@
     const adCommTotal = 0;
     const grossEarnings = deliveryTotal + adCommTotal;
 
-    const withdrawn = getRiderWithdraws()
-      .filter(w => w && w.riderId === rider.id && w.status !== "Rejected")
+    const myWithdraws = getRiderWithdraws().filter(w => w && w.riderId === rider.id && w.status !== "Rejected");
+    const paidAmount = myWithdraws
+      .filter(w => w.status === "Paid")
       .reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
+    const pendingAmount = myWithdraws
+      .filter(w => w.status !== "Paid")
+      .reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
+    const withdrawn = paidAmount + pendingAmount;
 
     const availableEarnings = Math.max(0, grossEarnings - withdrawn);
     const dateRows = Array.from(dateMap.values()).sort((a, b) => b.date.localeCompare(a.date));
 
-    return { deliveryTotal, adCommTotal, grossEarnings, withdrawn, availableEarnings, dateRows };
+    return { deliveryTotal, adCommTotal, grossEarnings, paidAmount, pendingAmount, withdrawn, availableEarnings, dateRows };
   }
 
   function payWithUpiAndSettle() {
@@ -1046,7 +1052,7 @@
     const mineWd = getRiderWithdraws().filter(w => w && w.riderId === rid && w.status !== "Rejected");
 
     document.getElementById("riderAvailBal").textContent = "₹" + earn.availableEarnings;
-    document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earn.grossEarnings} • Withdrawn/Pending: ₹${earn.withdrawn}`;
+    document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earn.grossEarnings} • Paid: ₹${earn.paidAmount} • Pending: ₹${earn.pendingAmount}`;
 
     const box = document.getElementById("riderWdListBox");
     if (!mineWd.length) {
@@ -1102,10 +1108,11 @@
       amount: amt,
       method,
       destSummary,
-      status: "Sent via WhatsApp",
+      status: "Pending",
       createdAt: new Date().toLocaleString()
     });
     localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(list));
+    rtdbPut("rider_withdraws", list);
     document.getElementById("rWdAmount").value = "";
     renderRiderWithdraws();
 
