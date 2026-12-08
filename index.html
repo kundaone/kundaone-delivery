@@ -71,7 +71,6 @@
     .login-screen { min-height: 85vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(15,23,42,0.08); }
 
-    /* 3-DOT MENU DRAWER */
     .menu-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 500; display: none; justify-content: flex-end; }
     .menu-sheet { width: 275px; max-width: 85vw; background: #fff; height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: -4px 0 18px rgba(0,0,0,0.2); }
     .menu-item-btn { width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 800; font-size: 0.86rem; color: var(--primary); cursor: pointer; }
@@ -88,7 +87,6 @@
 
 <div id="toast" class="toast"></div>
 
-<!-- STRICT LOGIN SCREEN -->
 <div id="riderLoginScreen" class="login-screen">
   <div class="login-card">
     <div style="text-align:center; margin-bottom:14px;">
@@ -117,7 +115,6 @@
   </div>
 </div>
 
-<!-- MAIN RIDER APP -->
 <div id="riderMainApp" style="display:none;">
   <header>
     <div class="header-inner">
@@ -148,7 +145,6 @@
     </div>
   </header>
 
-  <!-- 3-DOT MENU DRAWER -->
   <div id="menuBackdrop" class="menu-backdrop" onclick="closeMenuSheet(event)">
     <div class="menu-sheet" onclick="event.stopPropagation()">
       <div class="row-flex" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
@@ -176,7 +172,6 @@
 
     <div id="riderNotice"></div>
 
-    <!-- 4 SUMMARY CARDS: ASSIGNED JOBS, DELIVERED, CASH ON HAND, EARNINGS -->
     <div class="stats-4">
       <div class="stat-box"><small>Assigned Jobs</small><b id="rJobs">0</b></div>
       <div class="stat-box"><small>Delivered</small><b id="rDone" style="color:var(--success);">0</b></div>
@@ -184,7 +179,6 @@
       <div class="stat-box" style="cursor:pointer;" onclick="selectMenuTab('tab-earnings')"><small>Earnings</small><b id="rEarn" style="color:var(--accent);">₹0</b></div>
     </div>
 
-    <!-- HOME TAB -->
     <div id="tab-home" class="rider-tab">
       <div id="cashSettleCard" class="card" style="display:none;">
         <div class="row-flex">
@@ -214,7 +208,6 @@
       </div>
     </div>
 
-    <!-- PROFILE TAB -->
     <div id="tab-profile" class="rider-tab" style="display:none;">
       <div class="card">
         <h3 style="font-size:1rem;">👤 Rider Profile</h3>
@@ -237,7 +230,6 @@
       </div>
     </div>
 
-    <!-- EARNINGS (DATE-WISE) & WITHDRAW TAB -->
     <div id="tab-earnings" class="rider-tab" style="display:none;">
       <div class="card">
         <div class="wallet-box">
@@ -275,7 +267,7 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitRiderWithdraw()">💸 Request Withdraw</button>
+        <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitRiderWithdraw()">💸 Request Withdraw (Send to WhatsApp)</button>
         <div id="riderWdListBox" style="margin-top:12px;"></div>
       </div>
 
@@ -285,7 +277,6 @@
       </div>
     </div>
 
-    <!-- HISTORY TAB -->
     <div id="tab-history" class="rider-tab" style="display:none;">
       <div class="card">
         <h3 style="font-size:1rem;">📜 Delivered & Cash Settlement History</h3>
@@ -293,7 +284,6 @@
       </div>
     </div>
 
-    <!-- ADS COMMISSION TAB -->
     <div id="tab-ads" class="rider-tab" style="display:none;">
       <div class="card">
         <h3 style="font-size:1rem;">📺 Ads Commission (₹200 / Ad)</h3>
@@ -304,13 +294,12 @@
         <label>Offer / Ad ವಿವರ</label>
         <input type="text" id="adOfferInput" placeholder="ಉದಾ: 10 ದಿನ Banner Ad">
         <button type="button" class="btn btn-accent" style="width:100%; margin-top:10px;" onclick="submitRiderAdLead()">
-          + Submit Ad Lead
+          + Submit Ad Lead & Send to WhatsApp
         </button>
         <div id="riderAdLeadsBox" style="margin-top:10px;"></div>
       </div>
     </div>
 
-    <!-- HELP CENTER & SUPPORT TAB -->
     <div id="tab-help" class="rider-tab" style="display:none;">
       <div class="card" style="background:#f0f9ff; border-color:#bae6fd; text-align:center;">
         <h3 style="font-size:1rem; color:#0369a1; margin-bottom:6px;">🎧 Help Center & Support</h3>
@@ -327,6 +316,7 @@
 </div>
 
 <script>
+  const ADMIN_WHATSAPP_NUMBER = "919108151310";
   const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
   const HIDDEN_ADMIN_UPI = "9108151310@axl";
   const AD_COMMISSION_PER_LEAD = 200;
@@ -371,6 +361,19 @@
     el.style.display = "block";
     clearTimeout(window._rt);
     window._rt = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  function openWhatsAppDirect(text) {
+    const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function getOrderOtp(order) {
+    if (order && order.deliveryOtp) return String(order.deliveryOtp).trim();
+    const idDigits = String(order?.id || "").replace(/\D/g, "");
+    if (idDigits.length >= 4) return idDigits.slice(-4);
+    const seed = Array.from(String(order?.id || "1000")).reduce((s, ch) => s + ch.charCodeAt(0), 0);
+    return String(1000 + (seed % 9000));
   }
 
   function isUserTyping() {
@@ -686,14 +689,11 @@
 
   async function pullRiderCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
-    const [rawOrders, rawRiders, rates, rawRiderWd, rawSetts, rawAds] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates"), rtdbGet("rider_withdraws"), rtdbGet("rider_upi_settlements"), rtdbGet("ad_inquiries")
+    const [rawOrders, rawRiders, rates] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates")
     ]);
     const orders = normalizeArr(rawOrders);
     const riders = normalizeArr(rawRiders);
-    const cloudRiderWd = normalizeArr(rawRiderWd);
-    const cloudSetts = normalizeArr(rawSetts);
-    const cloudAds = normalizeArr(rawAds);
 
     if (orders.length) {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
@@ -714,17 +714,8 @@
       localStorage.setItem(RIDERS_KEY, JSON.stringify(mergedRiders));
     }
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
-    if (cloudRiderWd.length) localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(cloudRiderWd));
-    if (cloudSetts.length) localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(cloudSetts));
 
-    let mergedAds = getAdInquiries();
-    if (cloudAds.length) {
-      mergedAds = mergeById(mergedAds, cloudAds, "id");
-      localStorage.setItem(AD_INQ_KEY, JSON.stringify(mergedAds));
-      localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(mergedAds));
-    }
-
-    const snap = JSON.stringify({ orders, riders, rates, cloudRiderWd, cloudSetts, mergedAds });
+    const snap = JSON.stringify({ orders, riders, rates });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
       syncAuthScreen();
@@ -773,15 +764,6 @@
       if (a.length) return a;
       return normalizeArr(JSON.parse(localStorage.getItem(LEGACY_AD_INQ_KEY) || "[]"));
     } catch (e) { return []; }
-  }
-
-  async function saveAdInquiries(newOrFullList) {
-    const cloudList = normalizeArr(await rtdbGet("ad_inquiries"));
-    const merged = cloudList.length ? mergeById(newOrFullList, cloudList, "id") : newOrFullList;
-    localStorage.setItem(AD_INQ_KEY, JSON.stringify(merged));
-    localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(merged));
-    await rtdbPut("ad_inquiries", merged);
-    return merged;
   }
 
   function getRates() {
@@ -944,13 +926,13 @@
       box.innerHTML = mineWd.map(w => `
         <div class="list-item row-flex">
           <div><b>₹${safeNum(w.amount, 0)}</b> • ${esc(w.destSummary || "")} <small style="color:var(--muted);">• ${esc(w.createdAt || "")}</small></div>
-          <span class="pill ${w.status === "Paid" ? "ok" : ""}">${esc(w.status || "Pending")}</span>
+          <span class="pill ${w.status === "Paid" ? "ok" : ""}">${esc(w.status || "Sent via WhatsApp")}</span>
         </div>
       `).join("");
     }
   }
 
-  async function submitRiderWithdraw() {
+  function submitRiderWithdraw() {
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
@@ -978,27 +960,30 @@
     }
 
     const p = getRiderProfile();
-    const cloudList = normalizeArr(await rtdbGet("rider_withdraws"));
-    const list = cloudList.length ? [...cloudList] : [...getRiderWithdraws()];
+    const wdId = "RWD-" + Math.floor(1000 + Math.random() * 9000);
+    const list = getRiderWithdraws();
     list.unshift({
-      id: "RWD-" + Math.floor(1000 + Math.random() * 9000),
+      id: wdId,
       riderId: rid,
+      riderCode: rider.code,
       riderName: p.name || rider.code,
       riderPhone: p.phone || "",
       amount: amt,
       method,
       destSummary,
-      status: "Pending",
+      status: "Sent via WhatsApp",
       createdAt: new Date().toLocaleString()
     });
     localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(list));
-    await rtdbPut("rider_withdraws", list);
     document.getElementById("rWdAmount").value = "";
     renderRiderWithdraws();
-    toast(`₹${amt} Withdraw ವಿನಂತಿ ಸಲ್ಲಿಕೆಯಾಗಿದೆ!`);
+
+    const waText = `ನಮಸ್ಕಾರ, KundaOne Rider Withdraw ವಿನಂತಿ:\nID: ${wdId}\nRider: ${rider.code} (${p.name || "-"})\nಫೋನ್: ${p.phone || "-"}\nಮೊತ್ತ: ₹${amt}\nವಿಧಾನ: ${destSummary}`;
+    toast(`₹${amt} — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!`);
+    openWhatsAppDirect(waText);
   }
 
-  async function submitRiderAdLead() {
+  function submitRiderAdLead() {
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
@@ -1012,8 +997,9 @@
       return;
     }
 
+    const leadId = "AD-" + Math.floor(1000 + Math.random() * 9000);
     const newLead = {
-      id: "AD_" + Date.now(),
+      id: leadId,
       riderId: rider.id,
       refUser: rider.code,
       source: "Delivery Boy App",
@@ -1021,20 +1007,23 @@
       phone,
       offer,
       commissionEarned: AD_COMMISSION_PER_LEAD,
-      status: "Pending",
+      status: "Sent via WhatsApp",
       createdAt: new Date().toLocaleString()
     };
 
-    const currentList = getAdInquiries();
-    const updatedList = [newLead, ...currentList];
-    await saveAdInquiries(updatedList);
+    const updatedList = [newLead, ...getAdInquiries()];
+    localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
+    localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(updatedList));
 
     if (document.getElementById("adBizNameInput")) document.getElementById("adBizNameInput").value = "";
     if (document.getElementById("adBizPhoneInput")) document.getElementById("adBizPhoneInput").value = "";
     if (document.getElementById("adOfferInput")) document.getElementById("adOfferInput").value = "";
 
     renderRiderView();
-    toast(`+₹${AD_COMMISSION_PER_LEAD} Commission ಸೇರಿಸಲಾಗಿದೆ & Admin ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ!`);
+
+    const waText = `ನಮಸ್ಕಾರ, KundaOne Rider Ad Lead ಬಂದಿದೆ.\nID: ${leadId}\nRider: ${rider.code}\nಅಂಗಡಿ / ವ್ಯವಹಾರ: ${biz}\nಫೋನ್: ${phone}\nOffer / Ad ವಿವರ: ${offer}\nCommission: +₹${AD_COMMISSION_PER_LEAD}`;
+    toast("Ad Lead — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!");
+    openWhatsAppDirect(waText);
   }
 
   async function toggleRiderDuty() {
@@ -1092,7 +1081,7 @@
     if (!o) return;
 
     const enteredOtp = (document.getElementById(`otpInput_${oid}`)?.value || "").trim();
-    const expectedOtp = String(o.deliveryOtp || "").trim();
+    const expectedOtp = getOrderOtp(o);
 
     if (expectedOtp) {
       if (!enteredOtp || enteredOtp !== expectedOtp) {
@@ -1102,6 +1091,7 @@
     }
 
     o.status = "Delivered";
+    o.deliveryOtp = expectedOtp;
     o.otpVerified = true;
     o.deliveredAt = new Date().toLocaleString();
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
@@ -1213,7 +1203,6 @@
       if (anyLate) playBigSirenAlert(1);
     }
 
-    // Date-wise Earnings
     const dwBox = document.getElementById("dateWiseEarningsBox");
     if (dwBox) {
       dwBox.innerHTML = !earn.dateRows.length
@@ -1226,7 +1215,6 @@
         `).join("");
     }
 
-    // History (Delivered + Cash Settlements)
     const setts = getSettlements().filter(s => s && s.riderId === rider.id);
     const histBox = document.getElementById("riderHistoryBox");
     if (histBox) {
@@ -1235,7 +1223,6 @@
       histBox.innerHTML = (settHtml + ordHtml) || "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ History ಇಲ್ಲ.</p>";
     }
 
-    // Rider Ads Leads
     const myAds = getAdInquiries().filter(a => a && (a.riderId === rider.id || a.refUser === rider.code));
     const adsBox = document.getElementById("riderAdLeadsBox");
     if (adsBox) {
