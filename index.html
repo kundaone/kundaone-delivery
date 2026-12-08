@@ -3,67 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KundaFresh - Pro Delivery Partner App</title>
+  <title>KundaFresh - Delivery Partner App</title>
   <style>
     :root { --primary: #0f766e; --primary-dark: #115e59; --accent: #f97316; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1; --success: #16a34a; --danger: #dc2626; --blue: #0284c7; --purple: #6d28d9; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
-    header { background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%); color: white; padding: 13px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(15,23,42,0.24); }
-    .header-inner { max-width: 780px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(15,23,42,0.25); }
+    .header-inner { max-width: 700px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand h1 { font-size: 1.15rem; font-weight: 800; }
-    .brand small { font-size: 0.7rem; color: #99f6e4; display: block; }
+    .brand small { font-size: 0.7rem; color: #94a3b8; display: block; }
+    .container { max-width: 700px; margin: 0 auto; padding: 14px; }
 
-    .duty-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; border: none; cursor: pointer; transition: 0.2s; }
+    .duty-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; border: none; cursor: pointer; }
     .duty-on { background: #16a34a; color: #fff; box-shadow: 0 0 0 3px rgba(22,163,74,0.25); }
-    .duty-off { background: #334155; color: #e2e8f0; }
+    .duty-off { background: #64748b; color: #fff; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
-    .duty-off .dot { background: #94a3b8; }
 
-    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    @media(min-width:600px){ .stats-grid { grid-template-columns: repeat(4, 1fr); } }
-    .stat-box { background: white; padding: 11px 10px; border-radius: 13px; text-align: center; border: 1px solid #e2e8f0; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }
-    .stat-box small { font-size: 0.67rem; color: var(--muted); display: block; font-weight: 700; }
-    .stat-box b { font-size: 1.14rem; display: block; margin-top: 3px; color: var(--primary); }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: white; padding: 12px 8px; border-radius: 13px; text-align: center; border: 1px solid #e2e8f0; }
+    .stat-box small { font-size: 0.68rem; color: var(--muted); display: block; font-weight: 700; }
+    .stat-box b { font-size: 1.16rem; display: block; margin-top: 3px; color: var(--primary); }
     .card { background: var(--card); border-radius: 15px; padding: 14px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
     label { font-size: 0.75rem; font-weight: 700; color: var(--primary); display: block; margin-top: 8px; margin-bottom: 4px; }
     label:first-child { margin-top: 0; }
-    select, input { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.88rem; background: #fff; outline: none; }
+    select, input, textarea { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.88rem; background: #fff; outline: none; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
-    .tab-btn { padding: 8px 13px; border-radius: 10px; border: 1px solid #cbd5e1; background: white; font-weight: 800; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-    .btn { background: var(--primary); color: white; border: none; padding: 9px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .btn { background: var(--primary); color: white; border: none; padding: 9px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .btn-accent { background: var(--accent); }
     .btn-success { background: var(--success); }
     .btn-danger { background: var(--danger); }
     .btn-blue { background: var(--blue); }
     .btn-purple { background: var(--purple); }
     .btn-sm { padding: 6px 10px; font-size: 0.74rem; }
-
     .pill { padding: 3px 9px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; }
     .pill.ok { background: #dcfce7; color: #166534; }
-    .pill.warn { background: #ffedd5; color: #9a3412; }
     .pill.bad { background: #fee2e2; color: #991b1b; }
-    .pill.cash { background: #ede9fe; color: #5b21b6; }
-    .pill.online { background: #e0f2fe; color: #075985; }
-    .pill.svc { background: #fef9c3; color: #854d0e; }
-
     .order-card { border: 1px solid #cbd5e1; border-radius: 13px; padding: 12px; margin-top: 10px; background: #f8fafc; font-size: 0.85rem; }
-    .svc-hint { margin-top: 4px; font-size: 0.75rem; font-weight: 700; color: #854d0e; background: #fef9c3; padding: 4px 8px; border-radius: 7px; display: inline-block; }
-    .note-hint { margin-top: 4px; font-size: 0.75rem; font-weight: 700; color: #9a3412; background: #ffedd5; padding: 4px 8px; border-radius: 7px; display: inline-block; }
+    .order-note { margin-top: 6px; font-size: 0.8rem; font-weight: 800; color: #9a3412; background: #ffedd5; padding: 5px 9px; border-radius: 8px; }
     .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .alert-box { padding: 11px 12px; border-radius: 12px; font-size: 0.84rem; font-weight: 700; margin-top: 10px; }
-    .alert-bad { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .alert-off { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
-    .alert-ring-banner { padding: 11px 13px; border-radius: 12px; background: #fef08a; color: #713f12; border: 2px solid #eab308; font-size: 0.85rem; font-weight: 900; margin-bottom: 12px; display: none; animation: pulseAlert 1s infinite alternate; }
+    .alert-banner { padding: 12px 14px; border-radius: 12px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.84rem; font-weight: 700; margin-bottom: 12px; }
+    .ready-alert-banner { padding: 11px 13px; border-radius: 12px; background: #fef08a; color: #713f12; border: 2px solid #eab308; font-size: 0.85rem; font-weight: 900; margin-bottom: 12px; display: none; animation: pulseAlert 1s infinite alternate; }
     @keyframes pulseAlert { from { transform: scale(1); } to { transform: scale(1.015); } }
-    .locked-id-box { padding: 10px 12px; border-radius: 10px; background: #f0fdfa; border: 1.5px solid #99f6e4; font-weight: 800; color: var(--primary-dark); font-size: 0.9rem; }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 500; display: none; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 600; display: none; }
+    .gps-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 11px; padding: 9px 11px; margin-top: 8px; font-size: 0.78rem; color: #0369a1; font-weight: 700; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 400; align-items: flex-end; justify-content: center; }
+    .modal.open { display: flex; }
+    .modal-sheet { background: white; width: 100%; max-width: 680px; border-radius: 22px 22px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .menu-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; padding-bottom: 4px; }
+    .menu-tab { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #f1f5f9; font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .menu-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wallet-box { background: linear-gradient(135deg, #0f766e 0%, #1e1b4b 100%); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .wallet-box small { font-size: 0.72rem; opacity: 0.88; display: block; }
+    .wallet-box b { font-size: 1.65rem; font-weight: 900; display: block; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -73,99 +65,127 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <h1>🛵 KundaFresh Partner Pro</h1>
-      <small id="hdrSub">Firebase RTDB • Delivery & Services • Duty & Hand Cash</small>
+      <h1>🛵 KundaFresh Rider</h1>
+      <small>Live Ready • Firebase RTDB • GPS Live Tracking</small>
     </div>
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" id="riderSoundToggleBtn" class="btn btn-sm btn-success" onclick="toggleRiderAlertSound()">🔔 Sound ON</button>
-      <button type="button" id="dutyToggleBtn" class="duty-pill duty-off" onclick="toggleDutyStatus()">
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+      <button type="button" id="riderSoundBtn" class="btn btn-sm btn-success" onclick="toggleRiderAlertSound()">🔔 Sound ON</button>
+      <button type="button" id="dutyToggleBtn" class="duty-pill duty-on" onclick="toggleRiderDuty()">
         <span class="dot"></span>
-        <span id="dutyLabel">OFFLINE</span>
+        <span id="dutyToggleLabel">DUTY ON</span>
       </button>
       <button type="button" class="btn btn-sm btn-accent" onclick="pullRiderCloud(true)">🔄</button>
+      <button type="button" class="btn btn-sm btn-blue" onclick="openRiderMenuModal('profile')">👤 Menu</button>
     </div>
   </div>
 </header>
 
 <div class="container">
-  <div id="riderAlertBanner" class="alert-ring-banner" onclick="stopRiderVisualAlert()">
-    🚨 ಹೊಸ ಆರ್ಡರ್ / ಸೇವೆ ಅಲರ್ಟ್! ತಕ್ಷಣ ಗಮನಿಸಿ. (Stop Alert)
+  <div id="readyPickupAlertBanner" class="ready-alert-banner" onclick="stopReadyAlert()">
+    📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Pickup ಮಾಡಿ Delivery ಗೆ ಹೊರಡಿ. (Stop Alert)
   </div>
 
-  <div id="loginCard" class="card">
-    <h3 style="font-size:1rem;">🔐 Rider Login (Zone ಪ್ರಕಾರ Rider ಆಯ್ಕೆ ಮಾಡಿ)</h3>
-    <label>ನಿಮ್ಮ Rider ID ಆಯ್ಕೆ ಮಾಡಿ</label>
-    <select id="loginRiderSelect"></select>
-    <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="loginRider()">✓ Confirm & Lock Rider ID</button>
+  <div id="riderNotice"></div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><small>Assigned Jobs</small><b id="rJobs">0</b></div>
+    <div class="stat-box"><small>Delivered</small><b id="rDone" style="color:var(--success);">0</b></div>
+    <div class="stat-box"><small>Distance Earnings</small><b id="rEarn" style="color:var(--accent);">₹0</b></div>
   </div>
 
-  <div id="activeDashboard" style="display:none;">
-    <div class="stats-grid">
-      <div class="stat-box">
-        <small>Order Earnings</small>
-        <b id="rEarnVal" style="color:var(--success);">₹0</b>
-      </div>
-      <div class="stat-box">
-        <small>Hand Cash (Due)</small>
-        <b id="rHandCashVal" style="color:var(--purple);">₹0</b>
-      </div>
-      <div class="stat-box">
-        <small>Cash Settled</small>
-        <b id="rSettledCashVal" style="color:var(--blue);">₹0</b>
-      </div>
-      <div class="stat-box">
-        <small>Delivered / Active</small>
-        <b id="rCountSummary" style="color:var(--accent);">0 / 0</b>
-      </div>
+  <div class="card">
+    <label>🛵 ನಿಮ್ಮ Delivery Boy ಐಡಿ (Rider ID)</label>
+    <select id="riderSelect" onchange="saveRiderSelection()"></select>
+    <div id="riderStatusBadge" style="margin-top:8px;"></div>
+    <div class="gps-box" id="riderGpsBox">
+      📡 <b>Live GPS Tracking:</b> <span id="riderGpsText">GPS ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ...</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:1rem;">📦 My Assigned Delivery Tasks</h3>
+    <div id="riderTasksBox"></div>
+  </div>
+</div>
+
+<div class="modal" id="riderMenuModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>👤 Rider Menu</h3>
+      <button type="button" class="btn btn-sm btn-danger" onclick="closeRiderMenuModal()">✕</button>
     </div>
 
-    <div class="card">
-      <div class="grid-2">
-        <div>
-          <label>🛵 Zone Rider ID</label>
-          <div id="loggedRiderBadge" class="locked-id-box"></div>
-        </div>
-        <div>
-          <label>📍 Delivery / Service Zone</label>
-          <select id="riderZoneSelect" onchange="onZoneChanged()"></select>
-        </div>
+    <div class="menu-tabs">
+      <button type="button" class="menu-tab active" id="rmtab-profile" onclick="switchRiderMenuTab('profile')">👤 Profile</button>
+      <button type="button" class="menu-tab" id="rmtab-history" onclick="switchRiderMenuTab('history')">📜 History</button>
+      <button type="button" class="menu-tab" id="rmtab-withdraw" onclick="switchRiderMenuTab('withdraw')">💸 Earnings & Withdraw</button>
+      <button type="button" class="menu-tab" id="rmtab-help" onclick="switchRiderMenuTab('help')">📞 Help Center</button>
+    </div>
+
+    <div id="rmpane-profile">
+      <label>Rider ಹೆಸರು *</label>
+      <input type="text" id="rProfName" placeholder="ಉದಾ: ಮಂಜುನಾಥ್">
+      <label>ಮೊಬೈಲ್ ನಂಬರ್ (10 ಅಂಕಿ) *</label>
+      <input type="tel" id="rProfPhone" maxlength="10" placeholder="9876543210">
+      <label>ವಾಹನ ನಂಬರ್ (Vehicle No)</label>
+      <input type="text" id="rProfVehicle" placeholder="ಉದಾ: KA20 EX 1234">
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="saveRiderProfile()">💾 Save Profile</button>
+    </div>
+
+    <div id="rmpane-history" style="display:none;">
+      <div id="riderHistoryBox"></div>
+    </div>
+
+    <div id="rmpane-withdraw" style="display:none;">
+      <div class="wallet-box">
+        <small>Available Rider Distance Earnings</small>
+        <b id="riderAvailBal">₹0</b>
+        <small id="riderWdSub" style="margin-top:4px;">Total Earned: ₹0 • Withdrawn/Pending: ₹0</small>
       </div>
-      <div id="riderStatusBanner"></div>
-    </div>
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" id="tab-active" onclick="setRiderTab('active', this)">📦 Live & Assigned</button>
-      <button type="button" class="tab-btn" id="tab-cash" onclick="setRiderTab('cash', this)">💵 Hand Cash & Settle</button>
-      <button type="button" class="tab-btn" id="tab-history" onclick="setRiderTab('history', this)">✅ Completed History</button>
-    </div>
+      <label>Withdraw ಮೊತ್ತ (₹) *</label>
+      <input type="number" id="rWdAmount" min="1" placeholder="ಉದಾ: 150">
 
-    <div id="view-active">
-      <div class="card">
-        <div class="row-flex">
-          <h3 style="font-size:1rem;">📦 ಆರ್ಡರ್‌ಗಳು & ಸೇವೆಗಳು</h3>
-          <input type="text" id="riderSearch" placeholder="🔍 Order ID / ಹೆಸರು ಹುಡುಕಿ..." oninput="renderRiderView()" style="max-width:220px; padding:6px 10px; font-size:0.8rem;">
-        </div>
-        <div id="riderOrdersBox"></div>
+      <label>ಪಾವತಿ ವಿಧಾನ *</label>
+      <select id="rWdMethod" onchange="toggleRiderWdFields()">
+        <option value="UPI">📱 UPI ID</option>
+        <option value="BANK">🏦 Bank Account</option>
+      </select>
+
+      <div id="rWdUpiBox">
+        <label>UPI ID *</label>
+        <input type="text" id="rWdUpiId" placeholder="ಉದಾ: rider@okicici">
       </div>
-    </div>
 
-    <div id="view-cash" style="display:none;">
-      <div class="card">
-        <div class="row-flex">
+      <div id="rWdBankBox" style="display:none;">
+        <label>ಖಾತೆದಾರರ ಹೆಸರು *</label>
+        <input type="text" id="rWdHolder" placeholder="Account Holder Name">
+        <div class="grid-2">
           <div>
-            <h3 style="font-size:1rem;">💵 Hand Cash Ledger</h3>
-            <small style="color:var(--muted);">ಗ್ರಾಹಕರಿಂದ ಪಡೆದ Hand Cash ವಿವರ ಮತ್ತು Hub/Admin settlement</small>
+            <label>Account Number *</label>
+            <input type="text" id="rWdAccNo" placeholder="Account Number">
           </div>
-          <button type="button" class="btn btn-sm btn-purple" onclick="settleAllHandCash()">✓ Mark Pending Cash Settled</button>
+          <div>
+            <label>IFSC Code *</label>
+            <input type="text" id="rWdIfsc" placeholder="IFSC">
+          </div>
         </div>
-        <div id="cashLedgerBox" style="margin-top:8px;"></div>
       </div>
+
+      <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitRiderWithdraw()">💸 Request Withdraw</button>
+      <div id="riderWdListBox" style="margin-top:12px;"></div>
     </div>
 
-    <div id="view-history" style="display:none;">
-      <div class="card">
-        <h3 style="font-size:1rem;">✅ Delivered / Completed Orders & Payout</h3>
-        <div id="historyOrdersBox"></div>
+    <div id="rmpane-help" style="display:none;">
+      <div class="card" style="background:#f0f9ff; border-color:#bae6fd; text-align:center; margin-bottom:0;">
+        <h4 style="font-size:1rem; color:#0369a1; margin-bottom:6px;">📞 KundaFresh Rider Help Center</h4>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+          ಡೆಲಿವರಿ, ಆರ್ಡರ್ ಪಿಕಪ್ ಅಥವಾ Payout ಸಮಸ್ಯೆಗೆ ಸಂಪರ್ಕಿಸಿ:
+        </p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <a class="btn btn-success" href="https://wa.me/919876543210?text=%F0%9F%9B%B5%20KundaFresh%20Rider%20Help" target="_blank" rel="noopener noreferrer">💬 WhatsApp Support</a>
+          <a class="btn btn-blue" href="tel:9876543210">📞 Call Support</a>
+        </div>
       </div>
     </div>
   </div>
@@ -174,41 +194,27 @@
 <script>
   const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
   const ORDERS_KEY = "kundafresh_pro_orders_v1";
-  const ZONES_KEY = "kundafresh_master_zones_v1";
   const RIDERS_KEY = "kundafresh_master_riders_v1";
   const RATE_KEY = "kundafresh_rider_rates_v1";
-  const LOCKED_RIDER_KEY = "kundafresh_locked_rider_id";
+  const SEL_RIDER_KEY = "kundafresh_selected_rider_id";
   const RIDER_SOUND_KEY = "kundafresh_rider_sound_enabled";
+  const RIDER_PROFILE_KEY = "kundafresh_rider_profile_v1";
+  const RIDER_WITHDRAW_KEY = "kundafresh_rider_withdraws_v1";
 
-  const SERVICE_CATS = ["electric", "plumbing", "climber", "grass_cutting"];
-
-  const DEFAULT_ZONES = ["Bagvadi - Hemmadi - Noojadi - Haklady", "Kundapura - Koteshwara - Tekkatte"];
   const DEFAULT_RIDERS = [
-    { id: "RIDER_1", code: "KF-R01", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyOnline: true, cashSettled: 0 },
-    { id: "RIDER_2", code: "KF-R02", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyOnline: true, cashSettled: 0 },
-    { id: "RIDER_3", code: "KF-R03", zone: "Kundapura - Koteshwara - Tekkatte", verified: true, blocked: false, dutyOnline: true, cashSettled: 0 }
+    { id: "RIDER_1", code: "KF-R01", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
+    { id: "RIDER_2", code: "KF-R02", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
+    { id: "RIDER_3", code: "KF-R03", zone: "Kundapura - Koteshwara - Tekkatte", verified: false, blocked: false, dutyStatus: "OFFLINE", dutyOnline: false, cashSettledOffset: 0 }
   ];
-  const DEFAULT_RATES = { base: 20, perKm: 6 };
 
-  let currentRiderTab = "active";
   let lastRiderHash = "";
-  let seenRiderAlertKeys = null;
+  let seenReadyOrderIds = null;
   let audioCtx = null;
+  let latestRiderCoords = null;
 
-  function isServiceOrder(order) {
-    if (!order) return false;
-    if (SERVICE_CATS.includes(String(order.cat || "").toLowerCase())) return true;
-    const items = Array.isArray(order.items) ? order.items : [];
-    return items.some(it => SERVICE_CATS.includes(String(it?.cat || "").toLowerCase()));
-  }
-
-  function getOrderKindBadge(order) {
-    const cat = String(order?.cat || (Array.isArray(order?.items) && order.items[0]?.cat) || "").toLowerCase();
-    if (cat === "electric") return { text: "⚡ Electric Service", cls: "pill svc" };
-    if (cat === "plumbing") return { text: "🚰 Plumbing Service", cls: "pill svc" };
-    if (cat === "climber") return { text: "🌴 Tree Climber", cls: "pill svc" };
-    if (cat === "grass_cutting") return { text: "🌿 Grass Cutting", cls: "pill svc" };
-    return { text: "📦 Item Delivery", cls: "pill online" };
+  function safeNum(v, fallback = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
   }
 
   function isRiderSoundEnabled() {
@@ -217,7 +223,7 @@
   }
 
   function updateRiderSoundBtnUI() {
-    const btn = document.getElementById("riderSoundToggleBtn");
+    const btn = document.getElementById("riderSoundBtn");
     if (!btn) return;
     const on = isRiderSoundEnabled();
     btn.className = `btn btn-sm ${on ? "btn-success" : "btn-danger"}`;
@@ -229,9 +235,7 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     } catch (e) {}
   }
 
@@ -242,9 +246,7 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
 
       const now = audioCtx.currentTime;
       for (let r = 0; r < repeats; r++) {
@@ -255,13 +257,13 @@
 
         osc1.type = "sawtooth";
         osc2.type = "square";
-        osc1.frequency.setValueAtTime(820, start);
-        osc1.frequency.linearRampToValueAtTime(1240, start + 0.18);
-        osc1.frequency.linearRampToValueAtTime(820, start + 0.36);
+        osc1.frequency.setValueAtTime(780, start);
+        osc1.frequency.linearRampToValueAtTime(1180, start + 0.18);
+        osc1.frequency.linearRampToValueAtTime(780, start + 0.36);
 
-        osc2.frequency.setValueAtTime(550, start);
-        osc2.frequency.linearRampToValueAtTime(920, start + 0.18);
-        osc2.frequency.linearRampToValueAtTime(550, start + 0.36);
+        osc2.frequency.setValueAtTime(520, start);
+        osc2.frequency.linearRampToValueAtTime(880, start + 0.18);
+        osc2.frequency.linearRampToValueAtTime(520, start + 0.36);
 
         gain.gain.setValueAtTime(0.001, start);
         gain.gain.exponentialRampToValueAtTime(0.45, start + 0.04);
@@ -277,9 +279,7 @@
         osc2.stop(start + 0.42);
       }
 
-      if (navigator.vibrate) {
-        navigator.vibrate([350, 150, 350, 150, 450]);
-      }
+      if (navigator.vibrate) navigator.vibrate([350, 150, 350, 150, 450]);
     } catch (e) {}
   }
 
@@ -290,26 +290,45 @@
     updateRiderSoundBtnUI();
     if (next) {
       playBigSirenAlert(2);
-      toast("🔔 Big Alert Sound ON ಆಗಿದೆ!");
+      toast("🔔 Rider Big Alert Sound ON ಆಗಿದೆ!");
     } else {
-      toast("🔕 Alert Sound OFF ಆಗಿದೆ.");
+      toast("🔕 Rider Alert Sound OFF ಆಗಿದೆ.");
     }
   }
 
-  function stopRiderVisualAlert() {
-    const b = document.getElementById("riderAlertBanner");
+  function stopReadyAlert() {
+    const b = document.getElementById("readyPickupAlertBanner");
     if (b) b.style.display = "none";
   }
 
-  function safeNum(v, fallback = 0) {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : fallback;
+  function startRiderLiveGps() {
+    const gpsEl = document.getElementById("riderGpsText");
+    if (!navigator.geolocation) {
+      if (gpsEl) gpsEl.textContent = "GPS ಬೆಂಬಲವಿಲ್ಲ";
+      return;
+    }
+    navigator.geolocation.watchPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        latestRiderCoords = { lat, lng, updatedAt: new Date().toLocaleTimeString() };
+        if (gpsEl) {
+          gpsEl.innerHTML = `${lat}, ${lng} • <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">My Map</a> (${latestRiderCoords.updatedAt})`;
+        }
+        const rid = document.getElementById("riderSelect")?.value || localStorage.getItem(SEL_RIDER_KEY);
+        if (rid) rtdbPut(`rider_locations/${rid}`, latestRiderCoords);
+      },
+      () => {
+        if (gpsEl) gpsEl.textContent = "Location Permission Allow ಮಾಡಿ (Live GPS)";
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+    );
   }
 
   function isUserTyping() {
-    const active = document.activeElement;
-    if (!active) return false;
-    return active.id === "riderSearch";
+    const el = document.activeElement;
+    if (!el) return false;
+    return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
   }
 
   function toast(msg) {
@@ -318,7 +337,7 @@
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(window._rt);
-    window._rt = setTimeout(() => { el.style.display = "none"; }, 2300);
+    window._rt = setTimeout(() => { el.style.display = "none"; }, 2200);
   }
 
   async function rtdbPut(path, val) {
@@ -346,20 +365,19 @@
     } catch (e) { return null; }
   }
 
-  function mergeArraysById(localArr, cloudArr, idKey = "id") {
+  function mergeById(localArr, cloudArr, keyField = "id") {
     const map = new Map();
     if (Array.isArray(cloudArr)) {
       cloudArr.forEach(item => {
         if (item && typeof item === "object") {
-          const k = item[idKey] || JSON.stringify(item);
-          map.set(k, item);
+          map.set(item[keyField] || JSON.stringify(item), item);
         }
       });
     }
     if (Array.isArray(localArr)) {
       localArr.forEach(item => {
         if (item && typeof item === "object") {
-          const k = item[idKey] || JSON.stringify(item);
+          const k = item[keyField] || JSON.stringify(item);
           map.set(k, { ...(map.get(k) || {}), ...item });
         }
       });
@@ -367,107 +385,61 @@
     return Array.from(map.values());
   }
 
-  function getRiderForZone(zone, ridersList) {
-    const list = Array.isArray(ridersList) ? ridersList : readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const exactMatch = list.find(r => r && r.zone === zone && !r.blocked);
-    if (exactMatch) return exactMatch;
-    const anyZoneMatch = list.find(r => r && r.zone === zone);
-    if (anyZoneMatch) return anyZoneMatch;
-    return list.find(r => r && !r.blocked) || list[0] || null;
-  }
+  function checkAndTriggerReadyPickupAlert(ordersList) {
+    const rid = document.getElementById("riderSelect")?.value || localStorage.getItem(SEL_RIDER_KEY) || "";
+    if (!rid || !Array.isArray(ordersList)) return;
 
-  function getActiveRiderId() {
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const zone = document.getElementById("riderZoneSelect")?.value;
-    if (zone) {
-      const matched = getRiderForZone(zone, riders);
-      if (matched && matched.id) return matched.id;
-    }
-    return localStorage.getItem(LOCKED_RIDER_KEY) || "";
-  }
+    const readyIds = ordersList
+      .filter(o => o && o.assignedRider === rid && o.status === "Ready for Pickup")
+      .map(o => String(o.id));
 
-  function checkAndTriggerRiderAlerts(ordersList) {
-    const riderId = getActiveRiderId();
-    if (!riderId || !Array.isArray(ordersList)) return;
-
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const rider = riders.find(r => r && r.id === riderId);
-    const zone = document.getElementById("riderZoneSelect")?.value || rider?.zone || "";
-    const allowed = Boolean(rider && rider.verified && !rider.blocked);
-    const dutyOnline = Boolean(allowed && rider.dutyOnline !== false);
-
-    const alertEvents = [];
-
-    ordersList.forEach(o => {
-      if (!o || !o.id) return;
-      const rej = Array.isArray(o.rejectedBy) ? o.rejectedBy : [];
-      if (rej.includes(riderId)) return;
-
-      const isNewAvailable = allowed && dutyOnline && !o.assignedRider && o.zone === zone && !["Delivered", "Rejected by Shop"].includes(o.status);
-      const isAssignedToMe = o.assignedRider === riderId && !["Delivered", "Rejected by Shop"].includes(o.status);
-
-      if (isNewAvailable || isAssignedToMe) {
-        alertEvents.push({ key: `NEW_${o.id}`, label: `🚨 ಹೊಸ ಆರ್ಡರ್ / ಸೇವೆ #${o.id} ಲಭ್ಯವಿದೆ!` });
-      }
-
-      const matchesMyZoneOrMe = o.assignedRider === riderId || (!o.assignedRider && o.zone === zone);
-      if (allowed && dutyOnline && matchesMyZoneOrMe && o.status === "Ready for Pickup") {
-        alertEvents.push({ key: `READY_${o.id}`, label: `📦 ಆರ್ಡರ್ #${o.id} Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ ಪಿಕ್-ಅಪ್ ಮಾಡಿ.` });
-      }
-    });
-
-    const currentKeys = alertEvents.map(e => e.key);
-    if (seenRiderAlertKeys === null) {
-      seenRiderAlertKeys = new Set(currentKeys);
+    if (seenReadyOrderIds === null) {
+      seenReadyOrderIds = new Set(readyIds);
       return;
     }
 
-    const newlyTriggered = alertEvents.filter(e => !seenRiderAlertKeys.has(e.key));
-    seenRiderAlertKeys = new Set(currentKeys);
+    const newlyReady = readyIds.filter(id => !seenReadyOrderIds.has(id));
+    seenReadyOrderIds = new Set(readyIds);
 
-    if (newlyTriggered.length > 0) {
-      const msg = newlyTriggered[0].label;
-      const banner = document.getElementById("riderAlertBanner");
+    if (newlyReady.length > 0) {
+      const banner = document.getElementById("readyPickupAlertBanner");
       if (banner) {
-        banner.textContent = `${msg} (Stop Alert)`;
+        banner.textContent = `📦 ಆರ್ಡರ್ #${newlyReady.join(", #")} Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Pickup ಮಾಡಿ. (Stop Alert)`;
         banner.style.display = "block";
       }
       playBigSirenAlert(3);
-      toast(msg);
+      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Ready for Pickup ಆಗಿದೆ!`);
     }
   }
 
   async function pullRiderCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
-    const [orders, zones, riders, rates] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("zones"), rtdbGet("riders"), rtdbGet("rates")
+    const [orders, riders, rates, cloudRiderWd] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates"), rtdbGet("rider_withdraws")
     ]);
     if (Array.isArray(orders)) {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      checkAndTriggerRiderAlerts(orders);
+      checkAndTriggerReadyPickupAlert(orders);
     }
-    if (Array.isArray(zones) && zones.length) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
     if (Array.isArray(riders) && riders.length) localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
+    if (Array.isArray(cloudRiderWd)) localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(cloudRiderWd));
 
-    const snap = JSON.stringify({ orders, zones, riders, rates, locked: getActiveRiderId(), tab: currentRiderTab });
+    const snap = JSON.stringify({ orders, riders, rates, cloudRiderWd });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
-      syncSessionUI();
+      renderRiderView();
+      if (document.getElementById("riderMenuModal")?.classList.contains("open")) {
+        renderRiderHistory();
+        renderRiderWithdraws();
+      }
     }
   }
 
-  function readList(key, fallback) {
-    const raw = localStorage.getItem(key);
-    if (!raw) { localStorage.setItem(key, JSON.stringify(fallback)); return [...fallback]; }
-    try { const a = JSON.parse(raw); return Array.isArray(a) && a.length ? a : [...fallback]; } catch (e) { return [...fallback]; }
-  }
-
-  async function saveRiders(list) {
-    const cloudR = await rtdbGet("riders");
-    const merged = mergeArraysById(list, cloudR, "id");
-    localStorage.setItem(RIDERS_KEY, JSON.stringify(merged));
-    await rtdbPut("riders", merged);
+  function getRiders() {
+    const raw = localStorage.getItem(RIDERS_KEY);
+    if (!raw) { localStorage.setItem(RIDERS_KEY, JSON.stringify(DEFAULT_RIDERS)); return [...DEFAULT_RIDERS]; }
+    try { const a = JSON.parse(raw); return Array.isArray(a) && a.length ? a : [...DEFAULT_RIDERS]; } catch (e) { return [...DEFAULT_RIDERS]; }
   }
 
   function getOrders() {
@@ -476,391 +448,310 @@
 
   async function saveOrders(a) {
     const cloudO = await rtdbGet("orders");
-    const merged = mergeArraysById(a, cloudO, "id");
+    const merged = mergeById(a, cloudO, "id");
     localStorage.setItem(ORDERS_KEY, JSON.stringify(merged));
     await rtdbPut("orders", merged);
   }
 
   function getRates() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(RATE_KEY) || "{}");
-      return {
-        base: Math.max(0, safeNum(parsed.base, DEFAULT_RATES.base)),
-        perKm: Math.max(0, safeNum(parsed.perKm, DEFAULT_RATES.perKm))
-      };
-    } catch (e) { return { ...DEFAULT_RATES }; }
+      const r = JSON.parse(localStorage.getItem(RATE_KEY) || "{}");
+      return { base: Math.max(0, safeNum(r.base, 20)), perKm: Math.max(1, safeNum(r.perKm, 6)) };
+    } catch (e) { return { base: 20, perKm: 6 }; }
   }
 
-  function calcRiderPayout(distKm) {
-    const r = getRates();
-    const d = Math.max(0, safeNum(distKm, 3.5));
-    return Math.round(r.base + d * r.perKm);
+  function calcRiderPayout(o, rates) {
+    return Math.round(rates.base + (Math.max(0, safeNum(o.distanceKm, 3.5)) * rates.perKm));
   }
 
-  function loginRider() {
-    unlockAudioContext();
-    const sel = document.getElementById("loginRiderSelect");
-    if (!sel || !sel.value) return;
-    localStorage.setItem(LOCKED_RIDER_KEY, sel.value);
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const r = riders.find(x => x && x.id === sel.value);
-    const zones = readList(ZONES_KEY, DEFAULT_ZONES);
-    const zSel = document.getElementById("riderZoneSelect");
-    zSel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
-    if (r && r.zone && [...zSel.options].some(op => op.value === r.zone)) {
-      zSel.value = r.zone;
+  function getRiderProfile() {
+    try { return JSON.parse(localStorage.getItem(RIDER_PROFILE_KEY) || "{}"); } catch (e) { return {}; }
+  }
+
+  function loadRiderProfileForm() {
+    const p = getRiderProfile();
+    if (document.getElementById("rProfName")) document.getElementById("rProfName").value = p.name || "";
+    if (document.getElementById("rProfPhone")) document.getElementById("rProfPhone").value = p.phone || "";
+    if (document.getElementById("rProfVehicle")) document.getElementById("rProfVehicle").value = p.vehicle || "";
+  }
+
+  function saveRiderProfile() {
+    const name = (document.getElementById("rProfName").value || "").trim();
+    const phone = (document.getElementById("rProfPhone").value || "").trim();
+    const vehicle = (document.getElementById("rProfVehicle").value || "").trim();
+    if (!name || !/^[6-9][0-9]{9}$/.test(phone)) {
+      toast("Rider ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ.");
+      return;
     }
-    seenRiderAlertKeys = null;
-    syncSessionUI();
-    toast(`${sel.value} ಸಕ್ರಿಯವಾಗಿದೆ!`);
+    localStorage.setItem(RIDER_PROFILE_KEY, JSON.stringify({ name, phone, vehicle }));
+    toast("Rider Profile ಸೇವ್ ಆಗಿದೆ!");
   }
 
-  function onZoneChanged() {
-    unlockAudioContext();
-    const zone = document.getElementById("riderZoneSelect")?.value;
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const matchedRider = getRiderForZone(zone, riders);
-    if (matchedRider && matchedRider.id) {
-      localStorage.setItem(LOCKED_RIDER_KEY, matchedRider.id);
-    }
-    seenRiderAlertKeys = null;
-    syncSessionUI();
-    if (matchedRider) {
-      toast(`📍 Zone ಬದಲಾಗಿದೆ • Rider: ${matchedRider.code} (${matchedRider.id})`);
-    }
+  function openRiderMenuModal(tab = "profile") {
+    loadRiderProfileForm();
+    switchRiderMenuTab(tab);
+    document.getElementById("riderMenuModal").classList.add("open");
   }
 
-  function setRiderTab(tab, btn) {
-    unlockAudioContext();
-    currentRiderTab = tab;
-    ["active", "cash", "history"].forEach(t => {
-      document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
+  function closeRiderMenuModal() {
+    document.getElementById("riderMenuModal").classList.remove("open");
+  }
+
+  function switchRiderMenuTab(tab) {
+    ["profile", "history", "withdraw", "help"].forEach(t => {
+      document.getElementById("rmpane-" + t).style.display = t === tab ? "block" : "none";
+      document.getElementById("rmtab-" + t).classList.toggle("active", t === tab);
     });
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    renderRiderView();
+    if (tab === "profile") loadRiderProfileForm();
+    if (tab === "history") renderRiderHistory();
+    if (tab === "withdraw") renderRiderWithdraws();
   }
 
-  async function toggleDutyStatus() {
-    unlockAudioContext();
-    const riderId = getActiveRiderId();
-    if (!riderId) return;
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const r = riders.find(x => x && x.id === riderId);
-    if (!r) return;
-    if (r.blocked || !r.verified) {
-      toast("Verify ಅಥವಾ Active ಇದ್ದಾಗ ಮಾತ್ರ Duty ON ಮಾಡಬಹುದು.");
+  function renderRiderHistory() {
+    const rid = document.getElementById("riderSelect")?.value || "";
+    const rates = getRates();
+    const doneOrders = getOrders().filter(Boolean).filter(o => o.assignedRider === rid && o.status === "Delivered");
+    const box = document.getElementById("riderHistoryBox");
+    if (!doneOrders.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ Delivered History ಇಲ್ಲ.</p>";
       return;
     }
-    r.dutyOnline = !(r.dutyOnline !== false);
-    await saveRiders(riders);
-    syncSessionUI();
-    toast(r.dutyOnline ? "🟢 Duty ONLINE (ಆರ್ಡರ್‌ಗಳು ಲಭ್ಯ)" : "⚫ Duty OFFLINE (ಹೊಸ ಆರ್ಡರ್‌ಗಳು ನಿಂತಿವೆ)");
+    box.innerHTML = doneOrders.map(o => `
+      <div class="order-card">
+        <div class="row-flex">
+          <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${calcRiderPayout(o, rates)}</span></b>
+          <span class="pill ok">Delivered</span>
+        </div>
+        <small style="color:var(--muted); display:block; margin-top:3px;">
+          ಗ್ರಾಹಕ: ${esc(o.name)} • ${Math.max(0, safeNum(o.distanceKm, 3.5))} km • Order ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})
+        </small>
+      </div>
+    `).join("");
   }
 
-  async function togglePaymentMode(oid) {
-    unlockAudioContext();
-    const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
-    if (!o) return;
-    const cur = o.paymentMode || "CASH";
-    o.paymentMode = cur === "CASH" ? "ONLINE" : "CASH";
-    await saveOrders(orders);
-    renderRiderView();
-    toast(`#${oid} Payment: ${o.paymentMode}`);
+  function getRiderWithdraws() {
+    try { const a = JSON.parse(localStorage.getItem(RIDER_WITHDRAW_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
   }
 
-  async function settleAllHandCash() {
-    unlockAudioContext();
-    const riderId = getActiveRiderId();
-    if (!riderId) return;
-    const orders = getOrders();
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const r = riders.find(x => x && x.id === riderId);
-
-    const cashOrders = orders.filter(o =>
-      o &&
-      o.assignedRider === riderId &&
-      o.status === "Delivered" &&
-      (o.paymentMode || "CASH") === "CASH" &&
-      !o.cashSettled
-    );
-    const pendingSum = cashOrders.reduce((s, o) => s + Math.max(0, safeNum(o.total, 0)), 0);
-    if (!pendingSum) {
-      toast("Settle ಮಾಡಲು ಬಾಕಿ Hand Cash ಇಲ್ಲ.");
-      return;
-    }
-    cashOrders.forEach(o => { o.cashSettled = true; });
-    if (r) {
-      r.cashSettled = Math.max(0, safeNum(r.cashSettled, 0)) + pendingSum;
-      await saveRiders(riders);
-    }
-    await saveOrders(orders);
-    renderRiderView();
-    toast(`₹${pendingSum} Hand Cash Settled ಎಂದು ದಾಖಲಾಗಿದೆ!`);
+  function toggleRiderWdFields() {
+    const m = document.getElementById("rWdMethod").value;
+    document.getElementById("rWdUpiBox").style.display = m === "UPI" ? "block" : "none";
+    document.getElementById("rWdBankBox").style.display = m === "BANK" ? "block" : "none";
   }
 
-  function syncSessionUI() {
-    updateRiderSoundBtnUI();
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const lockedId = localStorage.getItem(LOCKED_RIDER_KEY) || "";
-    const loginCard = document.getElementById("loginCard");
-    const dash = document.getElementById("activeDashboard");
+  function renderRiderWithdraws() {
+    const rid = document.getElementById("riderSelect")?.value || "";
+    const rates = getRates();
+    const earned = getOrders().filter(Boolean).filter(o => o.assignedRider === rid && o.status === "Delivered").reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+    const mineWd = getRiderWithdraws().filter(w => w && w.riderId === rid && w.status !== "Rejected");
+    const used = mineWd.reduce((s, w) => s + safeNum(w.amount, 0), 0);
+    const avail = Math.max(0, earned - used);
 
-    if (!lockedId) {
-      loginCard.style.display = "block";
-      dash.style.display = "none";
-      document.getElementById("loginRiderSelect").innerHTML = riders
-        .map(r => `<option value="${esc(r.id)}">${esc(r.code)} (${esc(r.id)} • ${esc(r.zone)})</option>`)
-        .join("");
-      return;
-    }
+    document.getElementById("riderAvailBal").textContent = "₹" + avail;
+    document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earned} • Withdrawn/Pending: ₹${used}`;
 
-    loginCard.style.display = "none";
-    dash.style.display = "block";
-
-    const zones = readList(ZONES_KEY, DEFAULT_ZONES);
-    const zSel = document.getElementById("riderZoneSelect");
-    const currentLockedRider = riders.find(r => r && r.id === lockedId);
-    const prevZone = zSel.value;
-
-    zSel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
-    if (prevZone && [...zSel.options].some(op => op.value === prevZone)) {
-      zSel.value = prevZone;
-    } else if (currentLockedRider && currentLockedRider.zone && [...zSel.options].some(op => op.value === currentLockedRider.zone)) {
-      zSel.value = currentLockedRider.zone;
-    }
-
-    const activeRiderId = getActiveRiderId();
-    const rider = riders.find(r => r && r.id === activeRiderId);
-
-    const isOnline = Boolean(rider && rider.verified && !rider.blocked && rider.dutyOnline !== false);
-    const dutyBtn = document.getElementById("dutyToggleBtn");
-    const dutyLbl = document.getElementById("dutyLabel");
-    dutyBtn.className = `duty-pill ${isOnline ? "duty-on" : "duty-off"}`;
-    dutyLbl.textContent = isOnline ? "DUTY ON" : "DUTY OFF";
-
-    document.getElementById("loggedRiderBadge").textContent = rider
-      ? `${rider.code} • ${rider.id}`
-      : activeRiderId;
-
-    renderRiderView();
-  }
-
-  function canRiderWork(rider) {
-    return Boolean(rider && rider.verified && !rider.blocked);
-  }
-
-  async function acceptOrder(oid) {
-    unlockAudioContext();
-    stopRiderVisualAlert();
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const riderId = getActiveRiderId();
-    const rider = riders.find(x => x && x.id === riderId);
-    if (!canRiderWork(rider)) { toast("Rider Verify ಅಥವಾ Active ಆಗಿಲ್ಲ!"); return; }
-    if (rider.dutyOnline === false) { toast("ಮೊದಲು Duty ON ಮಾಡಿ!"); return; }
-
-    const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
-    if (!o) return;
-    if (o.assignedRider && o.assignedRider !== rider.id) {
-      toast("ಈ ಆರ್ಡರ್ ಈಗಾಗಲೇ ಬೇರೆ Rider ಗೆ ಅಸೈನ್ ಆಗಿದೆ.");
-      renderRiderView();
-      return;
-    }
-    o.assignedRider = rider.id;
-    o.status = "Accepted";
-    if (!o.paymentMode) o.paymentMode = "CASH";
-    await saveOrders(orders);
-    renderRiderView();
-    toast(`ಆರ್ಡರ್ #${oid} Accept ಆಗಿದೆ!`);
-  }
-
-  async function rejectOrder(oid) {
-    unlockAudioContext();
-    stopRiderVisualAlert();
-    const riderId = getActiveRiderId();
-    const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
-    if (!o) return;
-    o.rejectedBy = Array.isArray(o.rejectedBy) ? o.rejectedBy : [];
-    if (!o.rejectedBy.includes(riderId)) o.rejectedBy.push(riderId);
-    if (o.assignedRider === riderId) o.assignedRider = null;
-    await saveOrders(orders);
-    renderRiderView();
-    toast(`ಆರ್ಡರ್ #${oid} Reject ಆಗಿದೆ.`);
-  }
-
-  async function updateRiderOrderStatus(oid, nextStatus) {
-    unlockAudioContext();
-    stopRiderVisualAlert();
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const riderId = getActiveRiderId();
-    const rider = riders.find(x => x && x.id === riderId);
-    if (!canRiderWork(rider)) { toast("Rider Verify ಅಥವಾ Active ಆಗಿಲ್ಲ!"); return; }
-
-    const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
-    if (!o) return;
-    o.assignedRider = rider.id;
-    o.status = nextStatus;
-    if (!o.paymentMode) o.paymentMode = "CASH";
-    if (nextStatus === "Delivered" && o.cashSettled === undefined) o.cashSettled = false;
-    await saveOrders(orders);
-    renderRiderView();
-    toast(`#${oid} -> ${nextStatus}`);
-  }
-
-  function renderRiderView() {
-    const riders = readList(RIDERS_KEY, DEFAULT_RIDERS);
-    const riderId = getActiveRiderId();
-    if (!riderId) return;
-
-    const rider = riders.find(r => r && r.id === riderId);
-    const zone = document.getElementById("riderZoneSelect").value;
-    const allowed = canRiderWork(rider);
-    const dutyOnline = Boolean(allowed && rider.dutyOnline !== false);
-
-    const banner = document.getElementById("riderStatusBanner");
-    if (!rider) {
-      banner.innerHTML = "";
-    } else if (rider.blocked) {
-      banner.innerHTML = `<div class="alert-box alert-bad">🚫 ಈ Rider ID (${esc(rider.code)}) Admin ನಿಂದ BLOCK ಆಗಿದೆ. ಆರ್ಡರ್ ತೆಗೆದುಕೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ.</div>`;
-    } else if (!rider.verified) {
-      banner.innerHTML = `<div class="alert-box alert-warn">⏳ ಈ Rider ID (${esc(rider.code)}) ಇನ್ನೂ Admin ನಿಂದ VERIFY ಆಗಿಲ್ಲ. Verify ಆದ ನಂತರವೇ ಆರ್ಡರ್ ಸಿಗುತ್ತದೆ.</div>`;
-    } else if (!dutyOnline) {
-      banner.innerHTML = `<div class="alert-box alert-off">⚫ ನೀವು ಈಗ OFFLINE (Duty OFF) ಇದ್ದೀರಿ. ಹೊಸ ಆರ್ಡರ್ ತೆಗೆದುಕೊಳ್ಳಲು ಮೇಲಿನ DUTY ON ಬಟನ್ ಒತ್ತಿ.</div>`;
+    const box = document.getElementById("riderWdListBox");
+    if (!mineWd.length) {
+      box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Withdrawal ವಿನಂತಿಗಳಿಲ್ಲ.</small>";
     } else {
-      banner.innerHTML = `<div class="row-flex" style="margin-top:10px;"><span class="pill ok">🟢 Duty ON • Verified (${esc(rider.id)})</span><small style="color:var(--muted);">Zone: ${esc(zone)}</small></div>`;
-    }
-
-    const orders = getOrders().filter(Boolean);
-    const myDelivered = orders.filter(o => o.assignedRider === riderId && o.status === "Delivered");
-    const myActive = orders.filter(o => o.assignedRider === riderId && o.status !== "Delivered" && o.status !== "Rejected by Shop");
-
-    const earnTotal = myDelivered.reduce((s, o) => s + calcRiderPayout(o.distanceKm), 0);
-    const pendingHandCash = myDelivered
-      .filter(o => (o.paymentMode || "CASH") === "CASH" && !o.cashSettled)
-      .reduce((s, o) => s + Math.max(0, safeNum(o.total, 0)), 0);
-    const settledCash = myDelivered
-      .filter(o => (o.paymentMode || "CASH") === "CASH" && o.cashSettled)
-      .reduce((s, o) => s + Math.max(0, safeNum(o.total, 0)), 0) + Math.max(0, safeNum(rider?.cashSettled, 0));
-
-    document.getElementById("rEarnVal").textContent = "₹" + earnTotal;
-    document.getElementById("rHandCashVal").textContent = "₹" + pendingHandCash;
-    document.getElementById("rSettledCashVal").textContent = "₹" + settledCash;
-    document.getElementById("rCountSummary").textContent = `${myDelivered.length} / ${myActive.length}`;
-
-    const q = (document.getElementById("riderSearch")?.value || "").trim().toLowerCase();
-
-    const visibleOrders = orders.filter(o => {
-      if (o.status === "Rejected by Shop" || o.status === "Delivered") return false;
-      const rej = Array.isArray(o.rejectedBy) ? o.rejectedBy : [];
-      if (rej.includes(riderId)) return false;
-      const matchesQuery = !q || String(o.id || "").toLowerCase().includes(q) || String(o.name || "").toLowerCase().includes(q);
-      if (!matchesQuery) return false;
-      if (o.assignedRider === riderId) return true;
-      return (allowed && dutyOnline && !o.assignedRider && o.zone === zone);
-    });
-
-    const box = document.getElementById("riderOrdersBox");
-    if (!allowed) {
-      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>Rider Verified & Active ಇದ್ದಾಗ ಮಾತ್ರ ಆರ್ಡರ್‌ಗಳು ಲಭ್ಯವಾಗುತ್ತವೆ.</p>";
-    } else if (!visibleOrders.length) {
-      box.innerHTML = `<p style='color:var(--muted); margin-top:8px;'>${esc(riderId)} ಗೆ ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ ಆಕ್ಟಿವ್ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ.</p>`;
-    } else {
-      box.innerHTML = visibleOrders.map(o => {
-        const dist = Math.max(0, safeNum(o.distanceKm, 3.5));
-        const payout = calcRiderPayout(dist);
-        const orderTotal = Math.max(0, safeNum(o.total, 0));
-        const isMine = o.assignedRider === riderId;
-        const payMode = o.paymentMode || "CASH";
-        const isSvc = isServiceOrder(o);
-        const kindBadge = getOrderKindBadge(o);
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.addr || o.zone || "Kundapura")}`;
-        const itemsList = Array.isArray(o.items) ? o.items : [];
-
-        return `
-          <div class="order-card">
-            <div class="row-flex">
-              <b>#${esc(o.id)} • ₹${orderTotal} <span style="color:var(--success);">(Earn: ₹${payout})</span></b>
-              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-                <span class="${kindBadge.cls}">${esc(kindBadge.text)}</span>
-                <span class="pill ${payMode === "CASH" ? "cash" : "online"}">${payMode === "CASH" ? "💵 Hand Cash" : "💳 Online"}</span>
-                <span class="pill warn">${esc(o.status)}</span>
-              </div>
-            </div>
-            ${isSvc ? `<div class="svc-hint">🏠 Direct Customer Visit (Shop Pickup ಇಲ್ಲ — ನೇರ ಸ್ಥಳಕ್ಕೆ ಹೋಗಿ ಕೆಲಸ ಮಾಡಿ)</div>` : ""}
-            ${o.note ? `<div class="note-hint">📝 Note: ${esc(o.note)}</div>` : ""}
-            <div style="margin-top:6px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} • 📞 ${esc(o.phone)}</div>
-            <div><b>ವಿಳಾಸ:</b> ${esc(o.addr)} (${dist} km • ${esc(o.zone)})</div>
-            <small style="color:var(--muted); display:block; margin-top:4px;">
-              ${itemsList.map(i => `${esc(i.name)}${i.cut ? ` (${esc(i.cut)})` : ""} ×${safeNum(i.qty, 1)}`).join(", ")}
-            </small>
-            <div style="display:flex; gap:7px; margin-top:10px; flex-wrap:wrap;">
-              ${!isMine && dutyOnline ? `<button type="button" class="btn btn-sm btn-success" onclick="acceptOrder('${esc(o.id)}')">✓ Accept</button>` : ""}
-              <button type="button" class="btn btn-sm btn-danger" onclick="rejectOrder('${esc(o.id)}')">✕ Reject</button>
-              ${isMine && o.status !== "Out for Delivery" ? `<button type="button" class="btn btn-sm btn-blue" onclick="updateRiderOrderStatus('${esc(o.id)}', 'Out for Delivery')">🛵 ${isSvc ? "On Way to Visit" : "Out for Delivery"}</button>` : ""}
-              ${isMine ? `<button type="button" class="btn btn-sm btn-success" onclick="updateRiderOrderStatus('${esc(o.id)}', 'Delivered')">✅ ${isSvc ? "Work Done / Delivered" : "Delivered"}</button>` : ""}
-              <button type="button" class="btn btn-sm btn-purple" onclick="togglePaymentMode('${esc(o.id)}')">⇄ ${payMode === "CASH" ? "Set Online" : "Set Cash"}</button>
-              ${o.phone ? `<a class="btn btn-sm" href="tel:${escAttr(o.phone)}">📞 Call</a>` : ""}
-              <a class="btn btn-sm btn-accent" target="_blank" rel="noopener noreferrer" href="${escAttr(mapsUrl)}">🗺️ Map</a>
-            </div>
+      box.innerHTML = mineWd.map(w => `
+        <div class="order-card">
+          <div class="row-flex">
+            <b>₹${safeNum(w.amount, 0)} • ${esc(w.method || "UPI")}</b>
+            <span class="pill ${w.status === "Paid" ? "ok" : ""}">${esc(w.status || "Pending")}</span>
           </div>
-        `;
-      }).join("");
-    }
-
-    const cashBox = document.getElementById("cashLedgerBox");
-    const cashList = myDelivered.filter(o => (o.paymentMode || "CASH") === "CASH");
-    if (!cashList.length) {
-      cashBox.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ Hand Cash ಡೆಲಿವರಿ / ಸೇವೆ ದಾಖಲಾಗಿಲ್ಲ.</p>";
-    } else {
-      cashBox.innerHTML = cashList.map(o => `
-        <div class="order-card row-flex">
-          <div>
-            <b>#${esc(o.id)} • ₹${Math.max(0, safeNum(o.total, 0))}</b> <small style="color:var(--muted);">(${esc(o.name)})</small><br>
-            <small style="color:var(--muted);">Address: ${esc(o.addr)}</small>
-          </div>
-          <span class="pill ${o.cashSettled ? "ok" : "cash"}">${o.cashSettled ? "✓ Settled" : "💵 Pending Hand Cash"}</span>
+          <small style="color:var(--muted); display:block; margin-top:3px;">${esc(w.destSummary || "")} • ${esc(w.createdAt || "")}</small>
         </div>
       `).join("");
     }
+  }
 
-    const histBox = document.getElementById("historyOrdersBox");
-    if (!myDelivered.length) {
-      histBox.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್ / ಸೇವೆ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ.</p>";
+  async function submitRiderWithdraw() {
+    const rid = document.getElementById("riderSelect")?.value || "";
+    if (!rid) return;
+    const amt = Math.round(safeNum(document.getElementById("rWdAmount").value, 0));
+    const method = document.getElementById("rWdMethod").value;
+    const rates = getRates();
+    const earned = getOrders().filter(Boolean).filter(o => o.assignedRider === rid && o.status === "Delivered").reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+    const used = getRiderWithdraws().filter(w => w && w.riderId === rid && w.status !== "Rejected").reduce((s, w) => s + safeNum(w.amount, 0), 0);
+    const avail = Math.max(0, earned - used);
+
+    if (amt <= 0 || amt > avail) { toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${avail} ಮಾತ್ರ.`); return; }
+
+    let destSummary = "";
+    if (method === "UPI") {
+      const upiId = (document.getElementById("rWdUpiId").value || "").trim();
+      if (!upiId || !upiId.includes("@")) { toast("ಸರಿಯಾದ UPI ID ನಮೂದಿಸಿ."); return; }
+      destSummary = `UPI: ${upiId}`;
     } else {
-      histBox.innerHTML = myDelivered.map(o => {
-        const dist = Math.max(0, safeNum(o.distanceKm, 3.5));
-        const payout = calcRiderPayout(dist);
-        const orderTotal = Math.max(0, safeNum(o.total, 0));
-        const payMode = o.paymentMode || "CASH";
-        return `
-          <div class="order-card">
-            <div class="row-flex">
-              <b>#${esc(o.id)} • Order ₹${orderTotal} • <span style="color:var(--success);">Earned ₹${payout}</span></b>
-              <span class="pill ok">Delivered</span>
-            </div>
-            <small style="color:var(--muted); display:block; margin-top:3px;">
-              ${esc(o.name)} • ${dist} km • Mode: ${payMode === "CASH" ? "Hand Cash" : "Online"}
-            </small>
-          </div>
-        `;
-      }).join("");
+      const holder = (document.getElementById("rWdHolder").value || "").trim();
+      const accNo = (document.getElementById("rWdAccNo").value || "").trim();
+      const ifsc = (document.getElementById("rWdIfsc").value || "").trim().toUpperCase();
+      if (!holder || !accNo || !ifsc) { toast("Bank ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ."); return; }
+      destSummary = `Bank: ${holder} (${accNo} / ${ifsc})`;
     }
+
+    const p = getRiderProfile();
+    const cloudList = Array.isArray(await rtdbGet("rider_withdraws")) ? await rtdbGet("rider_withdraws") : getRiderWithdraws();
+    const list = Array.isArray(cloudList) ? [...cloudList] : [];
+    list.unshift({
+      id: "RWD-" + Math.floor(1000 + Math.random() * 9000),
+      riderId: rid,
+      riderName: p.name || rid,
+      riderPhone: p.phone || "",
+      amount: amt,
+      method,
+      destSummary,
+      status: "Pending",
+      createdAt: new Date().toLocaleString()
+    });
+    localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(list));
+    await rtdbPut("rider_withdraws", list);
+    document.getElementById("rWdAmount").value = "";
+    renderRiderWithdraws();
+    toast(`₹${amt} Rider Withdraw ವಿನಂತಿ ಸಲ್ಲಿಕೆಯಾಗಿದೆ!`);
+  }
+
+  function saveRiderSelection() {
+    unlockAudioContext();
+    const rid = document.getElementById("riderSelect").value;
+    localStorage.setItem(SEL_RIDER_KEY, rid);
+    seenReadyOrderIds = null;
+    if (latestRiderCoords && rid) rtdbPut(`rider_locations/${rid}`, latestRiderCoords);
+    renderRiderView();
+  }
+
+  async function toggleRiderDuty() {
+    unlockAudioContext();
+    const rid = document.getElementById("riderSelect").value;
+    const riders = getRiders();
+    const r = riders.find(x => x && x.id === rid);
+    if (!r) return;
+    if (r.blocked) { toast("ನಿಮ್ಮ ಐಡಿ Block ಆಗಿದೆ."); return; }
+
+    const isCurrentlyOn = r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false;
+    const nextOn = !isCurrentlyOn;
+    r.dutyStatus = nextOn ? "ON_DUTY" : "OFFLINE";
+    r.dutyOnline = nextOn;
+    localStorage.setItem(RIDERS_KEY, JSON.stringify(riders));
+    await rtdbPut("riders", riders);
+    renderRiderView();
+    toast(nextOn ? "🟢 ನೀವು ಈಗ DUTY ON ಇದ್ದೀರಿ!" : "⚫ ನೀವು ಈಗ DUTY OFF (Offline) ಇದ್ದೀರಿ.");
+  }
+
+  async function updateRiderOrderStatus(oid, st) {
+    unlockAudioContext();
+    stopReadyAlert();
+    const orders = getOrders();
+    const o = orders.find(x => x && x.id === oid);
+    if (!o) return;
+    o.status = st;
+    if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
+    await saveOrders(orders);
+    renderRiderView();
+    toast(`ಆರ್ಡರ್ #${oid} — ${st}`);
+  }
+
+  function renderRiderView() {
+    updateRiderSoundBtnUI();
+    const riders = getRiders().filter(Boolean);
+    const sel = document.getElementById("riderSelect");
+    const saved = localStorage.getItem(SEL_RIDER_KEY);
+    const chosenId = (saved && riders.some(r => r.id === saved)) ? saved : (riders[0]?.id || "");
+    sel.innerHTML = riders.map(r => `<option value="${esc(r.id)}">${esc(r.code)} (${esc(r.id)}) — ${esc(r.zone)}</option>`).join("");
+    sel.value = chosenId;
+
+    const rider = riders.find(r => r.id === chosenId) || riders[0];
+    const dutyBtn = document.getElementById("dutyToggleBtn");
+    const dutyLabel = document.getElementById("dutyToggleLabel");
+    const isDutyOn = rider && !rider.blocked && (rider.dutyStatus !== "OFFLINE" && rider.dutyOnline !== false);
+    if (dutyBtn && dutyLabel) {
+      dutyBtn.className = `duty-pill ${isDutyOn ? "duty-on" : "duty-off"}`;
+      dutyLabel.textContent = isDutyOn ? "DUTY ON" : "DUTY OFF";
+    }
+
+    const notice = document.getElementById("riderNotice");
+    const badge = document.getElementById("riderStatusBadge");
+
+    if (!rider || rider.blocked) {
+      notice.innerHTML = `<div class="alert-banner">🚫 ನಿಮ್ಮ ಐಡಿ Block ಆಗಿದೆ. ದಯವಿಟ್ಟು Admin ಸಂಪರ್ಕಿಸಿ.</div>`;
+      badge.innerHTML = `<span class="pill bad">BLOCKED</span>`;
+      document.getElementById("riderTasksBox").innerHTML = "";
+      document.getElementById("rJobs").textContent = "0";
+      document.getElementById("rDone").textContent = "0";
+      document.getElementById("rEarn").textContent = "₹0";
+      return;
+    }
+
+    if (!rider.verified) {
+      notice.innerHTML = `<div class="alert-banner">⚠️ ನಿಮ್ಮ ಖಾತೆ ಇನ್ನೂ Admin Verify ಮಾಡಿಲ್ಲ. Verify ಆದ ನಂತರವೇ ಆರ್ಡರ್‌ಗಳು ಲಭ್ಯವಾಗುತ್ತವೆ.</div>`;
+      badge.innerHTML = `<span class="pill">UNVERIFIED</span>`;
+      document.getElementById("riderTasksBox").innerHTML = "";
+      document.getElementById("rJobs").textContent = "0";
+      document.getElementById("rDone").textContent = "0";
+      document.getElementById("rEarn").textContent = "₹0";
+      return;
+    }
+
+    notice.innerHTML = "";
+    badge.innerHTML = `<span class="pill ok">✓ VERIFIED</span> <span class="pill ${isDutyOn ? "ok" : "bad"}">${isDutyOn ? "🟢 ON DUTY" : "⚫ OFF DUTY"}</span>`;
+
+    const rates = getRates();
+    const myOrders = getOrders().filter(Boolean).filter(o => o.assignedRider === rider.id);
+    const activeOrders = myOrders.filter(o => o.status !== "Delivered");
+    if (!myOrders.some(o => o.status === "Ready for Pickup")) stopReadyAlert();
+
+    const doneOrders = myOrders.filter(o => o.status === "Delivered");
+    const earned = doneOrders.reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+
+    document.getElementById("rJobs").textContent = String(activeOrders.length);
+    document.getElementById("rDone").textContent = String(doneOrders.length);
+    document.getElementById("rEarn").textContent = "₹" + earned;
+
+    const box = document.getElementById("riderTasksBox");
+    if (!activeOrders.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ನಿಮಗೆ ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ Active Delivery Task ಇಲ್ಲ.</p>";
+      return;
+    }
+
+    box.innerHTML = activeOrders.map(o => {
+      const payout = calcRiderPayout(o, rates);
+      const km = Math.max(0, safeNum(o.distanceKm, 3.5));
+      const isReady = o.status === "Ready for Pickup";
+      const mapQuery = (o.lat && o.lng) ? `${o.lat},${o.lng}` : `${o.addr || ""}, ${o.zone || ""}`;
+      const mapHref = `https://maps.google.com/?q=${encodeURIComponent(mapQuery)}`;
+      const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+
+      return `
+        <div class="order-card" style="${isReady ? "border-color:#eab308; background:#fefce8;" : ""}">
+          <div class="row-flex">
+            <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${payout}</span> (${km} km)</b>
+            <span class="pill ${isReady ? "ok" : ""}">${isReady ? "📦 READY FOR PICKUP" : esc(o.status)}</span>
+          </div>
+          <div style="margin-top:4px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
+          <small style="color:var(--muted); display:block;">📍 ${esc(o.addr || "")} (${esc(o.zone || "")}) • Bill: ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small>
+          <div style="margin-top:5px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.cut)}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+          ${o.note ? `<div class="order-note">📝 Note: ${esc(o.note)}</div>` : ""}
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            ${o.status !== "Out for Delivery" ? `<button type="button" class="btn btn-sm btn-blue" onclick="updateRiderOrderStatus('${esc(o.id)}', 'Out for Delivery')">🚚 Picked Up / Out for Delivery</button>` : ""}
+            <button type="button" class="btn btn-sm btn-success" onclick="updateRiderOrderStatus('${esc(o.id)}', 'Delivered')">✓ Delivered</button>
+            <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-accent">🗺️ Navigate Map</a>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
-  function escAttr(s) { return esc(s); }
 
   document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
   document.addEventListener("keydown", unlockAudioContext, { passive: true });
   window.addEventListener("error", () => {});
   window.addEventListener("unhandledrejection", () => {});
-  syncSessionUI();
+  startRiderLiveGps();
+  renderRiderView();
   pullRiderCloud(true);
   setInterval(() => pullRiderCloud(false), 5000);
 </script>
