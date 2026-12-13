@@ -185,7 +185,7 @@
 
   <div class="container">
     <div id="readyPickupAlertBanner" class="ready-alert-banner" onclick="stopReadyAlert()">
-      📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Pickup ಮಾಡಿ Delivery ಗೆ ಹೊರಡಿ. (Stop Alert)
+      📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Accept ಮತ್ತು Pickup ಮಾಡಿ Delivery ಗೆ ಹೊರಡಿ. (Stop Alert)
     </div>
 
     <div id="lateGlobalAlert" class="late-alert-box">
@@ -365,6 +365,24 @@
   let latestRiderCoords = null;
   let failedPinAttempts = 0;
   let loginLockUntil = 0;
+
+  function normId(v) {
+    return String(v || "").trim().toUpperCase().replace(/[\s_-]+/g, "");
+  }
+
+  function matchesRiderAssignment(order, rider) {
+    if (!order || !rider) return false;
+    const targetNorm = normId(rider.id);
+    const codeNorm = normId(rider.code);
+    const assignedNorm = normId(order.assignedRider);
+    const riderIdNorm = normId(order.riderId);
+    const riderCodeNorm = normId(order.riderCode);
+
+    if (assignedNorm && (assignedNorm === targetNorm || (codeNorm && assignedNorm === codeNorm))) return true;
+    if (riderIdNorm && riderIdNorm === targetNorm) return true;
+    if (riderCodeNorm && codeNorm && riderCodeNorm === codeNorm) return true;
+    return false;
+  }
 
   function safeNum(v, fallback = 0) {
     const n = Number(v);
@@ -738,9 +756,11 @@
   function checkAndTriggerReadyPickupAlert(ordersList) {
     const rid = getActiveRiderId();
     if (!rid || !Array.isArray(ordersList)) return;
+    const rider = getRiders().find(r => r && r.id === rid);
+    if (!rider) return;
 
     const readyIds = ordersList
-      .filter(o => o && o.assignedRider === rid && o.status === "Ready for Pickup")
+      .filter(o => o && matchesRiderAssignment(o, rider) && (o.status === "Ready for Pickup" || o.status === "Accepted"))
       .map(o => String(o.id));
 
     if (seenReadyOrderIds === null) {
@@ -754,11 +774,11 @@
     if (newlyReady.length > 0) {
       const banner = document.getElementById("readyPickupAlertBanner");
       if (banner) {
-        banner.textContent = `📦 ಆರ್ಡರ್ #${newlyReady.join(", #")} Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Pickup ಮಾಡಿ. (Stop Alert)`;
+        banner.textContent = `📦 ಹೊಸ ಆರ್ಡರ್ #${newlyReady.join(", #")} Assign ಆಗಿದೆ! ತಕ್ಷಣ Accept ಮತ್ತು Pickup ಮಾಡಿ. (Stop Alert)`;
         banner.style.display = "block";
       }
       playBigSirenAlert(3);
-      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Ready for Pickup!`);
+      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Assigned!`);
     }
   }
 
@@ -910,7 +930,7 @@
   function calcCashOnHand(rider) {
     const orders = getOrders();
     const grossCod = orders
-      .filter(o => o && o.assignedRider === rider.id && o.status === "Delivered" && (o.paymentMethod || "COD") === "COD")
+      .filter(o => o && matchesRiderAssignment(o, rider) && o.status === "Delivered" && (o.paymentMethod || "COD") === "COD")
       .reduce((sum, o) => sum + Math.max(0, safeNum(o.total, 0)), 0);
 
     const upiSettledSum = getSettlements()
@@ -929,7 +949,7 @@
 
   function calcEarningsBreakdown(rider) {
     const rates = getRates();
-    const orders = getOrders().filter(o => o && o.assignedRider === rider.id && o.status === "Delivered");
+    const orders = getOrders().filter(o => o && matchesRiderAssignment(o, rider) && o.status === "Delivered");
     const myAds = getAdInquiries().filter(a => a && (a.riderId === rider.id || a.refUser === rider.code));
 
     const dateMap = new Map();
@@ -1185,12 +1205,31 @@
     return { isLate: false, text: `⏱️ On Time • ${Math.max(0, allowedMinutes - elapsedMins)} mins ಬಾಕಿ (Target: ${allowedMinutes}m)` };
   }
 
+  async function acceptDeliveryOrder(oid) {
+    unlockAudioContext();
+    stopReadyAlert();
+    const rid = getActiveRiderId();
+    const rider = getRiders().find(r => r && r.id === rid);
+    const orders = getOrders();
+    const o = orders.find(x => x && x.id === oid);
+    if (!o) return;
+    o.riderAccepted = true;
+    o.acceptedByRiderId = rider ? rider.id : rid;
+    o.acceptedByRiderCode = rider ? rider.code : rid;
+    o.riderAcceptedAt = new Date().toLocaleString();
+    if (!o.acceptedAtTs) o.acceptedAtTs = Date.now();
+    await saveOrders(orders);
+    renderRiderView();
+    toast(`✅ ಆರ್ಡರ್ #${oid} Accept ಆಗಿದೆ! ಈಗ Picked Up / Deliver ಮಾಡಬಹುದು.`);
+  }
+
   async function markRiderPickedUp(oid) {
     unlockAudioContext();
     stopReadyAlert();
     const orders = getOrders();
     const o = orders.find(x => x && x.id === oid);
     if (!o) return;
+    o.riderAccepted = true;
     o.status = "Out for Delivery";
     if (!o.pickedUpAtTs) o.pickedUpAtTs = Date.now();
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
@@ -1216,6 +1255,7 @@
       }
     }
 
+    o.riderAccepted = true;
     o.status = "Delivered";
     o.deliveryOtp = expectedOtp;
     o.otpVerified = true;
@@ -1256,7 +1296,7 @@
       return;
     }
 
-    if (!rider.verified) {
+    if (rider.verified === false) {
       notice.innerHTML = `<div class="alert-banner">⚠️ ನಿಮ್ಮ ಖಾತೆ ಇನ್ನೂ Admin Verify ಮಾಡಿಲ್ಲ.</div>`;
       badge.innerHTML = `<span class="pill">UNVERIFIED</span>`;
       document.getElementById("riderTasksBox").innerHTML = "";
@@ -1267,8 +1307,8 @@
     badge.innerHTML = `<span class="pill ok">✓ VERIFIED</span> <span class="pill ${isDutyOn ? "ok" : "bad"}">${isDutyOn ? "🟢 ON DUTY" : "⚫ OFF DUTY"}</span>`;
 
     const rates = getRates();
-    const myOrders = getOrders().filter(Boolean).filter(o => o.assignedRider === rider.id);
-    const activeOrders = myOrders.filter(o => o.status !== "Delivered" && o.status !== "Cancelled");
+    const myOrders = getOrders().filter(Boolean).filter(o => matchesRiderAssignment(o, rider));
+    const activeOrders = myOrders.filter(o => !["Delivered", "Cancelled", "Rejected by Shop"].includes(o.status));
     if (!myOrders.some(o => o.status === "Ready for Pickup")) stopReadyAlert();
 
     const doneOrders = myOrders.filter(o => o.status === "Delivered");
@@ -1290,6 +1330,7 @@
         const payout = calcRiderPayout(o, rates);
         const km = Math.max(0, safeNum(o.distanceKm, 3.5));
         const isReady = o.status === "Ready for Pickup";
+        const needsRiderAccept = !o.riderAccepted && o.status !== "Out for Delivery";
         const eta = getOrderEtaInfo(o);
         if (eta.isLate) anyLate = true;
         const mapQuery = (o.lat && o.lng) ? `${o.lat},${o.lng}` : `${o.addr || ""}, ${o.zone || ""}`;
@@ -1300,7 +1341,7 @@
           <div class="order-card ${eta.isLate ? "is-late" : ""}" style="${isReady && !eta.isLate ? "border-color:#eab308; background:#fefce8;" : ""}">
             <div class="row-flex">
               <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${payout}</span> (${km} km)</b>
-              <span class="pill ${eta.isLate ? "late" : (isReady ? "ok" : "")}">${isReady ? "📦 READY FOR PICKUP" : esc(o.status)}</span>
+              <span class="pill ${eta.isLate ? "late" : (isReady || o.riderAccepted ? "ok" : "")}">${o.riderAccepted ? `✓ Rider Accepted • ${esc(o.status)}` : (isReady ? "📦 READY FOR PICKUP" : esc(o.status))}</span>
             </div>
             <div style="margin-top:4px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
             <small style="color:var(--muted); display:block;">📍 ${esc(o.addr || "")} (${esc(o.zone || "")}) • Bill: ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small>
@@ -1315,6 +1356,7 @@
             </div>
 
             <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              ${needsRiderAccept ? `<button type="button" class="btn btn-sm btn-success" onclick="acceptDeliveryOrder('${esc(o.id)}')">✓ Accept Order</button>` : ""}
               ${o.status !== "Out for Delivery" ? `<button type="button" class="btn btn-sm btn-blue" onclick="markRiderPickedUp('${esc(o.id)}')">🚚 Picked Up / Out for Delivery</button>` : ""}
               <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-accent">🗺️ Navigate Map</a>
             </div>
