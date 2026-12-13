@@ -102,6 +102,7 @@
         </svg>
       </div>
       <h2 style="font-size:1.25rem; color:var(--primary);">Kunda<span style="color:var(--accent);">One</span> Rider</h2>
+      <small style="color:var(--muted); display:block; margin-top:3px;">Rider ID ಮತ್ತು Security PIN ನಮೂದಿಸಿ ಲಾಗಿನ್ ಆಗಿ</small>
     </div>
 
     <label>Rider ID / Code *</label>
@@ -158,7 +159,7 @@
       <label>ಅಂಗಡಿ / ವ್ಯವಹಾರದ ಹೆಸರು *</label>
       <input type="text" id="hdrAdBizInput" placeholder="ಉದಾ: ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಟ್ರೇಡರ್ಸ್">
       <label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ *</label>
-      <input type="tel" id="hdrAdPhoneInput" placeholder="98XXXXXXXX">
+      <input type="tel" id="hdrAdPhoneInput" maxlength="10" placeholder="98XXXXXXXX">
       <label>Offer / Ad ವಿವರ</label>
       <input type="text" id="hdrAdOfferInput" placeholder="ಉದಾ: 10 ದಿನ Banner Ad">
       <button type="button" class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="submitHeaderAdLead()">
@@ -185,7 +186,7 @@
 
   <div class="container">
     <div id="readyPickupAlertBanner" class="ready-alert-banner" onclick="stopReadyAlert()">
-      📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! ತಕ್ಷಣ Accept ಮತ್ತು Pickup ಮಾಡಿ Delivery ಗೆ ಹೊರಡಿ. (Stop Alert)
+      📦 ಆರ್ಡರ್ Ready for Pickup ಆಗಿದೆ! 1-ನಿಮಿಷದ Alert ಸಕ್ರಿಯವಾಗಿದೆ — Accept/Pickup ಮಾಡಿ ಅಥವಾ Stop ಮಾಡಲು ಇಲ್ಲಿ ಒತ್ತಿ.
     </div>
 
     <div id="lateGlobalAlert" class="late-alert-box">
@@ -312,7 +313,7 @@
         <label>ಅಂಗಡಿ / ವ್ಯವಹಾರದ ಹೆಸರು *</label>
         <input type="text" id="adBizNameInput" placeholder="ಉದಾ: ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಟ್ರೇಡರ್ಸ್">
         <label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ *</label>
-        <input type="tel" id="adBizPhoneInput" placeholder="98XXXXXXXX">
+        <input type="tel" id="adBizPhoneInput" maxlength="10" placeholder="98XXXXXXXX">
         <label>Offer / Ad ವಿವರ</label>
         <input type="text" id="adOfferInput" placeholder="ಉದಾ: 10 ದಿನ Banner Ad">
         <button type="button" class="btn btn-accent" style="width:100%; margin-top:10px;" onclick="submitRiderAdLead()">
@@ -362,6 +363,8 @@
   let lastRiderHash = "";
   let seenReadyOrderIds = null;
   let audioCtx = null;
+  let alertLoopTimer = null;
+  let alertAutoStopTimer = null;
   let latestRiderCoords = null;
   let failedPinAttempts = 0;
   let loginLockUntil = 0;
@@ -418,7 +421,7 @@
     if (m) m.style.display = "none";
   }
 
-  function submitHeaderAdLead() {
+  async function submitHeaderAdLead() {
     const biz = (document.getElementById("hdrAdBizInput")?.value || "").trim();
     const phone = (document.getElementById("hdrAdPhoneInput")?.value || "").trim();
     const offer = (document.getElementById("hdrAdOfferInput")?.value || "Ad Lead").trim();
@@ -445,9 +448,10 @@
       createdAt: new Date().toLocaleString()
     };
 
-    const updatedList = [newLead, ...getAdInquiries()];
+    const cloudAds = normalizeArr(await rtdbGet("ad_inquiries"));
+    const updatedList = mergeById([newLead, ...getAdInquiries()], cloudAds, "id");
     localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
-    rtdbPut("ad_inquiries", updatedList);
+    await rtdbPut("ad_inquiries", updatedList);
 
     if (document.getElementById("hdrAdBizInput")) document.getElementById("hdrAdBizInput").value = "";
     if (document.getElementById("hdrAdPhoneInput")) document.getElementById("hdrAdPhoneInput").value = "";
@@ -510,7 +514,7 @@
     }
   }
 
-  function attemptRiderLogin() {
+  async function attemptRiderLogin() {
     unlockAudioContext();
     const now = Date.now();
     if (now < loginLockUntil) {
@@ -529,16 +533,21 @@
       return;
     }
 
+    const cloudRiders = normalizeArr(await rtdbGet("riders"));
+    if (cloudRiders.length) {
+      localStorage.setItem(RIDERS_KEY, JSON.stringify(cloudRiders));
+    }
+
     const allRiders = [...DEFAULT_RIDERS, ...getRiders()];
     const rider = allRiders.find(r =>
       r && (
-        String(r.id || "").trim().toUpperCase() === inputId ||
-        String(r.code || "").trim().toUpperCase() === inputId
+        normId(r.id) === normId(inputId) ||
+        normId(r.code) === normId(inputId)
       )
     );
 
     const defRider = DEFAULT_RIDERS.find(d =>
-      d.id.toUpperCase() === inputId || d.code.toUpperCase() === inputId
+      normId(d.id) === normId(inputId) || normId(d.code) === normId(inputId)
     );
     const validPin = String((rider && rider.pin) || (defRider && defRider.pin) || "1111").trim();
 
@@ -572,6 +581,7 @@
   }
 
   function logoutRiderSession() {
+    stopReadyAlert();
     sessionStorage.removeItem(AUTH_RIDER_KEY);
     seenReadyOrderIds = null;
     document.getElementById("menuBackdrop").style.display = "none";
@@ -611,7 +621,21 @@
     } catch (e) {}
   }
 
-  function playBigSirenAlert(repeats = 3) {
+  function stopReadyAlert() {
+    if (alertLoopTimer) {
+      clearInterval(alertLoopTimer);
+      alertLoopTimer = null;
+    }
+    if (alertAutoStopTimer) {
+      clearTimeout(alertAutoStopTimer);
+      alertAutoStopTimer = null;
+    }
+    const b = document.getElementById("readyPickupAlertBanner");
+    if (b) b.style.display = "none";
+  }
+
+  // ಬೇರೆ ರೀತಿಯ Urgent Alert Tone (Dual-tone rising alarm + urgent pulse)
+  function triggerDistinctLongToneOnce() {
     if (!isRiderSoundEnabled()) return;
     unlockAudioContext();
     try {
@@ -621,37 +645,64 @@
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
 
       const now = audioCtx.currentTime;
-      for (let r = 0; r < repeats; r++) {
-        const start = now + r * 0.48;
+      const notes = [
+        { f1: 660, f2: 990, t: 0, d: 0.45 },
+        { f1: 880, f2: 1320, t: 0.5, d: 0.45 },
+        { f1: 660, f2: 1100, t: 1.05, d: 0.55 }
+      ];
+
+      notes.forEach(n => {
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
 
         osc1.type = "sawtooth";
-        osc2.type = "square";
-        osc1.frequency.setValueAtTime(780, start);
-        osc1.frequency.linearRampToValueAtTime(1180, start + 0.18);
-        osc1.frequency.linearRampToValueAtTime(780, start + 0.36);
+        osc2.type = "triangle";
 
-        osc2.frequency.setValueAtTime(520, start);
-        osc2.frequency.linearRampToValueAtTime(880, start + 0.18);
-        osc2.frequency.linearRampToValueAtTime(520, start + 0.36);
+        osc1.frequency.setValueAtTime(n.f1, now + n.t);
+        osc1.frequency.exponentialRampToValueAtTime(n.f2, now + n.t + n.d);
 
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.45, start + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+        osc2.frequency.setValueAtTime(n.f2, now + n.t);
+        osc2.frequency.exponentialRampToValueAtTime(n.f1 * 1.25, now + n.t + n.d);
+
+        gain.gain.setValueAtTime(0.001, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.55, now + n.t + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
 
         osc1.connect(gain);
         osc2.connect(gain);
         gain.connect(audioCtx.destination);
 
-        osc1.start(start);
-        osc2.start(start);
-        osc1.stop(start + 0.42);
-        osc2.stop(start + 0.42);
+        osc1.start(now + n.t);
+        osc2.start(now + n.t);
+        osc1.stop(now + n.t + n.d + 0.02);
+        osc2.stop(now + n.t + n.d + 0.02);
+      });
+
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 200, 500, 200, 600]);
       }
-      if (navigator.vibrate) navigator.vibrate([350, 150, 350, 150, 450]);
     } catch (e) {}
+  }
+
+  // ಒಟ್ಟು 1 ನಿಮಿಷ (60 ಸೆಕೆಂಡ್) ವರೆಗೆ ಪ್ರತಿ 5 ಸೆಕೆಂಡ್‌ಗೊಮ್ಮೆ Alert Tone
+  function playBigSirenAlert(durationMs = 60000) {
+    stopReadyAlert();
+    if (!isRiderSoundEnabled()) return;
+
+    triggerDistinctLongToneOnce();
+
+    alertLoopTimer = setInterval(() => {
+      if (!isRiderSoundEnabled()) {
+        stopReadyAlert();
+        return;
+      }
+      triggerDistinctLongToneOnce();
+    }, 5000);
+
+    alertAutoStopTimer = setTimeout(() => {
+      stopReadyAlert();
+    }, durationMs);
   }
 
   function toggleRiderAlertSound() {
@@ -660,16 +711,12 @@
     localStorage.setItem(RIDER_SOUND_KEY, String(next));
     updateRiderSoundBtnUI();
     if (next) {
-      playBigSirenAlert(2);
-      toast("🔔 Alert Sound ON");
+      triggerDistinctLongToneOnce();
+      toast("🔔 1-Min Alert Sound ON");
     } else {
+      stopReadyAlert();
       toast("🔕 Alert Sound OFF");
     }
-  }
-
-  function stopReadyAlert() {
-    const b = document.getElementById("readyPickupAlertBanner");
-    if (b) b.style.display = "none";
   }
 
   function startRiderLiveGps() {
@@ -738,14 +785,14 @@
     if (Array.isArray(cloudArr)) {
       cloudArr.forEach(item => {
         if (item && typeof item === "object") {
-          map.set(item[keyField] || JSON.stringify(item), item);
+          map.set(String(item[keyField] || JSON.stringify(item)), item);
         }
       });
     }
     if (Array.isArray(localArr)) {
       localArr.forEach(item => {
         if (item && typeof item === "object") {
-          const k = item[keyField] || JSON.stringify(item);
+          const k = String(item[keyField] || JSON.stringify(item));
           map.set(k, { ...(map.get(k) || {}), ...item });
         }
       });
@@ -760,7 +807,7 @@
     if (!rider) return;
 
     const readyIds = ordersList
-      .filter(o => o && matchesRiderAssignment(o, rider) && (o.status === "Ready for Pickup" || o.status === "Accepted"))
+      .filter(o => o && matchesRiderAssignment(o, rider) && (o.status === "Ready for Pickup" || o.status === "Accepted") && !o.riderAccepted)
       .map(o => String(o.id));
 
     if (seenReadyOrderIds === null) {
@@ -774,11 +821,11 @@
     if (newlyReady.length > 0) {
       const banner = document.getElementById("readyPickupAlertBanner");
       if (banner) {
-        banner.textContent = `📦 ಹೊಸ ಆರ್ಡರ್ #${newlyReady.join(", #")} Assign ಆಗಿದೆ! ತಕ್ಷಣ Accept ಮತ್ತು Pickup ಮಾಡಿ. (Stop Alert)`;
+        banner.textContent = `📦 ಹೊಸ ಆರ್ಡರ್ #${newlyReady.join(", #")} Assign ಆಗಿದೆ! 1-ನಿಮಿಷದ Alert ಶುರುವಾಗಿದೆ — Accept/Pickup ಮಾಡಿ. (Stop Alert)`;
         banner.style.display = "block";
       }
-      playBigSirenAlert(3);
-      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Assigned!`);
+      playBigSirenAlert(60000);
+      toast(`📦 ಆರ್ಡರ್ #${newlyReady[0]} Assigned! (1-Min Alert)`);
     }
   }
 
@@ -788,32 +835,23 @@
     const rider = riders.find(r => r && r.id === rid);
     if (!rider) return;
 
-    let adminWdList = [];
-    if (RTDB_BASE) {
-      const cloudWd = await rtdbGet("rider_withdraws");
-      adminWdList = normalizeArr(cloudWd);
-    }
-
-    if (!adminWdList.length) return;
-
-    const myWd = getRiderWithdraws();
+    const cloudWd = normalizeArr(await rtdbGet("rider_withdraws"));
+    const mergedWd = mergeById(getRiderWithdraws(), cloudWd, "id");
     let changed = false;
 
-    myWd.forEach(w => {
-      if (!w || w.riderId !== rider.id) return;
-      const hit =
-        adminWdList.find(a => a && String(a.id) === String(w.id) && a.status === "Paid") ||
-        adminWdList.find(a =>
-          a &&
-          a.status === "Paid" &&
-          Number(a.amount || 0) === Number(w.amount || 0) &&
+    mergedWd.forEach(w => {
+      if (!w || normId(w.riderId) !== normId(rider.id)) return;
+      const hit = cloudWd.find(a =>
+        a &&
+        a.status === "Paid" &&
+        (
+          String(a.id) === String(w.id) ||
           (
-            String(a.riderId || "").toUpperCase() === String(rider.id || "").toUpperCase() ||
-            String(a.riderCode || "").toUpperCase() === String(rider.code || "").toUpperCase() ||
-            String(a.riderName || "").toUpperCase() === String(rider.code || "").toUpperCase()
+            Math.round(safeNum(a.amount, 0)) === Math.round(safeNum(w.amount, 0)) &&
+            (normId(a.riderId) === normId(rider.id) || normId(a.riderCode) === normId(rider.code))
           )
-        );
-
+        )
+      );
       if (hit && w.status !== "Paid") {
         w.status = "Paid";
         w.paidAt = hit.paidAt || new Date().toLocaleString();
@@ -821,19 +859,25 @@
       }
     });
 
-    if (changed) {
-      localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(myWd));
-      rtdbPut("rider_withdraws", myWd);
+    if (changed || cloudWd.length) {
+      localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(mergedWd));
+      if (changed) await rtdbPut("rider_withdraws", mergedWd);
     }
   }
 
   async function pullRiderCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
-    const [rawOrders, rawRiders, rates] = await Promise.all([
-      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates")
+    const [rawOrders, rawRiders, rates, cloudSetts, cloudAds] = await Promise.all([
+      rtdbGet("orders"),
+      rtdbGet("riders"),
+      rtdbGet("rates"),
+      rtdbGet("rider_upi_settlements"),
+      rtdbGet("ad_inquiries")
     ]);
     const orders = normalizeArr(rawOrders);
     const riders = normalizeArr(rawRiders);
+    const setts = normalizeArr(cloudSetts);
+    const ads = normalizeArr(cloudAds);
 
     if (orders.length) {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
@@ -842,22 +886,29 @@
     if (riders.length) {
       const localRiders = getRiders();
       const mergedRiders = riders.map(cr => {
-        const lr = localRiders.find(x => x && x.id === cr.id);
-        const dr = DEFAULT_RIDERS.find(x => x && x.id === cr.id);
+        const lr = localRiders.find(x => x && normId(x.id) === normId(cr.id));
+        const dr = DEFAULT_RIDERS.find(x => x && normId(x.id) === normId(cr.id));
         return {
           ...(dr || {}),
           ...(lr || {}),
           ...cr,
-          pin: (cr && String(cr.pin || "").trim()) || (lr && String(lr.pin || "").trim()) || (dr && String(dr.pin || "").trim()) || "1111"
+          pin: (cr && String(cr.pin || "").trim()) || (lr && String(lr.pin || "").trim()) || (dr && String(dr.pin || "").trim()) || "1111",
+          cashSettledOffset: Math.max(safeNum(cr.cashSettledOffset, 0), safeNum(lr && lr.cashSettledOffset, 0))
         };
       });
       localStorage.setItem(RIDERS_KEY, JSON.stringify(mergedRiders));
+    }
+    if (setts.length) {
+      localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(mergeById(getSettlements(), setts, "id")));
+    }
+    if (ads.length) {
+      localStorage.setItem(AD_INQ_KEY, JSON.stringify(mergeById(getAdInquiries(), ads, "id")));
     }
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
 
     await syncRiderWithdrawsFromAdmin();
 
-    const snap = JSON.stringify({ orders, riders, rates, wd: getRiderWithdraws() });
+    const snap = JSON.stringify({ orders, riders, rates, wd: getRiderWithdraws(), setts: getSettlements() });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
       syncAuthScreen();
@@ -871,9 +922,11 @@
     try { const a = normalizeArr(JSON.parse(raw)); return a.length ? a : [...DEFAULT_RIDERS]; } catch (e) { return [...DEFAULT_RIDERS]; }
   }
 
-  function saveRiders(a) {
-    localStorage.setItem(RIDERS_KEY, JSON.stringify(a));
-    rtdbPut("riders", a);
+  async function saveRiders(a) {
+    const cloudR = normalizeArr(await rtdbGet("riders"));
+    const merged = cloudR.length ? mergeById(a, cloudR, "id") : a;
+    localStorage.setItem(RIDERS_KEY, JSON.stringify(merged));
+    await rtdbPut("riders", merged);
   }
 
   function getOrders() {
@@ -891,9 +944,11 @@
     try { return normalizeArr(JSON.parse(localStorage.getItem(SETTLEMENTS_KEY) || "[]")); } catch (e) { return []; }
   }
 
-  function saveSettlements(a) {
-    localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(a));
-    rtdbPut("rider_upi_settlements", a);
+  async function saveSettlements(a) {
+    const cloudS = normalizeArr(await rtdbGet("rider_upi_settlements"));
+    const merged = cloudS.length ? mergeById(a, cloudS, "id") : a;
+    localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(merged));
+    await rtdbPut("rider_upi_settlements", merged);
   }
 
   function getRiderWithdraws() {
@@ -934,7 +989,7 @@
       .reduce((sum, o) => sum + Math.max(0, safeNum(o.total, 0)), 0);
 
     const upiSettledSum = getSettlements()
-      .filter(s => s && s.riderId === rider.id)
+      .filter(s => s && normId(s.riderId) === normId(rider.id))
       .reduce((sum, s) => sum + Math.max(0, safeNum(s.amount, 0)), 0);
 
     const adminOffset = Math.max(0, safeNum(rider.cashSettledOffset, 0));
@@ -950,7 +1005,7 @@
   function calcEarningsBreakdown(rider) {
     const rates = getRates();
     const orders = getOrders().filter(o => o && matchesRiderAssignment(o, rider) && o.status === "Delivered");
-    const myAds = getAdInquiries().filter(a => a && (a.riderId === rider.id || a.refUser === rider.code));
+    const myAds = getAdInquiries().filter(a => a && (normId(a.riderId) === normId(rider.id) || normId(a.refUser) === normId(rider.code)));
 
     const dateMap = new Map();
     orders.forEach(o => {
@@ -974,7 +1029,7 @@
     const adCommTotal = 0;
     const grossEarnings = deliveryTotal + adCommTotal;
 
-    const myWithdraws = getRiderWithdraws().filter(w => w && w.riderId === rider.id && w.status !== "Rejected");
+    const myWithdraws = getRiderWithdraws().filter(w => w && normId(w.riderId) === normId(rider.id) && w.status !== "Rejected");
     const paidAmount = myWithdraws
       .filter(w => w.status === "Paid")
       .reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
@@ -989,16 +1044,16 @@
     return { deliveryTotal, adCommTotal, grossEarnings, paidAmount, pendingAmount, withdrawn, availableEarnings, dateRows };
   }
 
-  function payWithUpiAndSettle() {
+  async function payWithUpiAndSettle() {
     const rid = getActiveRiderId();
     const riders = getRiders();
     const rider = riders.find(r => r && r.id === rid);
     if (!rider) return;
 
     const cashInfo = calcCashOnHand(rider);
-    const amt = Math.max(1, safeNum(document.getElementById("upiPayAmountInput").value, 0));
+    const amt = Math.round(safeNum(document.getElementById("upiPayAmountInput").value, 0));
 
-    if (!amt) { toast("ಕಳುಹಿಸುವ ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
+    if (amt <= 0) { toast("ಕಳುಹಿಸುವ ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
     if (amt > cashInfo.cashOnHand) { toast(`Cash on Hand (₹${cashInfo.cashOnHand}) ಗಿಂತ ಹೆಚ್ಚಿನ ಮೊತ್ತಕ್ಕೆ ಆಗುವುದಿಲ್ಲ.`); return; }
 
     const upiUrl = `upi://pay?pa=${encodeURIComponent(HIDDEN_ADMIN_UPI)}&pn=${encodeURIComponent("KundaOne")}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent("COD " + rider.code)}`;
@@ -1013,14 +1068,14 @@
       dateStr: extractDateStr(new Date()),
       paidAt: new Date().toLocaleString()
     });
-    saveSettlements(settlements);
+    await saveSettlements(settlements);
 
     rider.cashSettledOffset = Math.max(0, safeNum(rider.cashSettledOffset, 0)) + amt;
-    saveRiders(riders);
+    await saveRiders(riders);
 
     document.getElementById("upiPayAmountInput").value = "";
     renderRiderView();
-    toast("Cash Settled");
+    toast("✅ Cash Settled ದಾಖಲಾಗಿದೆ!");
   }
 
   function getRiderProfile() {
@@ -1057,7 +1112,7 @@
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
     const earn = calcEarningsBreakdown(rider);
-    const mineWd = getRiderWithdraws().filter(w => w && w.riderId === rid && w.status !== "Rejected");
+    const mineWd = getRiderWithdraws().filter(w => w && normId(w.riderId) === normId(rid) && w.status !== "Rejected");
 
     document.getElementById("riderAvailBal").textContent = "₹" + earn.availableEarnings;
     document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earn.grossEarnings} • Paid: ₹${earn.paidAmount} • Pending: ₹${earn.pendingAmount}`;
@@ -1077,7 +1132,7 @@
     }
   }
 
-  function submitRiderWithdraw() {
+  async function submitRiderWithdraw() {
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
@@ -1106,7 +1161,8 @@
 
     const p = getRiderProfile();
     const wdId = "RWD-" + Math.floor(1000 + Math.random() * 9000);
-    const list = getRiderWithdraws();
+    const cloudWd = normalizeArr(await rtdbGet("rider_withdraws"));
+    const list = mergeById(getRiderWithdraws(), cloudWd, "id");
     list.unshift({
       id: wdId,
       riderId: rid,
@@ -1120,7 +1176,7 @@
       createdAt: new Date().toLocaleString()
     });
     localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(list));
-    rtdbPut("rider_withdraws", list);
+    await rtdbPut("rider_withdraws", list);
     document.getElementById("rWdAmount").value = "";
     renderRiderWithdraws();
 
@@ -1129,7 +1185,7 @@
     openWhatsAppDirect(waText);
   }
 
-  function submitRiderAdLead() {
+  async function submitRiderAdLead() {
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
@@ -1157,9 +1213,10 @@
       createdAt: new Date().toLocaleString()
     };
 
-    const updatedList = [newLead, ...getAdInquiries()];
+    const cloudAds = normalizeArr(await rtdbGet("ad_inquiries"));
+    const updatedList = mergeById([newLead, ...getAdInquiries()], cloudAds, "id");
     localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
-    rtdbPut("ad_inquiries", updatedList);
+    await rtdbPut("ad_inquiries", updatedList);
 
     if (document.getElementById("adBizNameInput")) document.getElementById("adBizNameInput").value = "";
     if (document.getElementById("adBizPhoneInput")) document.getElementById("adBizPhoneInput").value = "";
@@ -1184,7 +1241,7 @@
     const nextOn = !isCurrentlyOn;
     r.dutyStatus = nextOn ? "ON_DUTY" : "OFFLINE";
     r.dutyOnline = nextOn;
-    saveRiders(riders);
+    await saveRiders(riders);
     renderRiderView();
     toast(nextOn ? "🟢 ನೀವು ಈಗ DUTY ON ಇದ್ದೀರಿ!" : "⚫ ನೀವು ಈಗ DUTY OFF ಇದ್ದೀರಿ.");
   }
@@ -1211,7 +1268,7 @@
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
+    const o = orders.find(x => x && String(x.id) === String(oid));
     if (!o) return;
     o.riderAccepted = true;
     o.acceptedByRiderId = rider ? rider.id : rid;
@@ -1227,7 +1284,7 @@
     unlockAudioContext();
     stopReadyAlert();
     const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
+    const o = orders.find(x => x && String(x.id) === String(oid));
     if (!o) return;
     o.riderAccepted = true;
     o.status = "Out for Delivery";
@@ -1235,14 +1292,14 @@
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
     await saveOrders(orders);
     renderRiderView();
-    toast(`ಆರ್ಡರ್ #${oid} — Out for Delivery!`);
+    toast(`🚚 ಆರ್ಡರ್ #${oid} — Out for Delivery!`);
   }
 
   async function verifyOtpAndDeliver(oid) {
     unlockAudioContext();
     stopReadyAlert();
     const orders = getOrders();
-    const o = orders.find(x => x && x.id === oid);
+    const o = orders.find(x => x && String(x.id) === String(oid));
     if (!o) return;
 
     const enteredOtp = (document.getElementById(`otpInput_${oid}`)?.value || "").trim();
@@ -1309,7 +1366,7 @@
     const rates = getRates();
     const myOrders = getOrders().filter(Boolean).filter(o => matchesRiderAssignment(o, rider));
     const activeOrders = myOrders.filter(o => !["Delivered", "Cancelled", "Rejected by Shop"].includes(o.status));
-    if (!myOrders.some(o => o.status === "Ready for Pickup")) stopReadyAlert();
+    if (!myOrders.some(o => (o.status === "Ready for Pickup" || o.status === "Accepted") && !o.riderAccepted)) stopReadyAlert();
 
     const doneOrders = myOrders.filter(o => o.status === "Delivered");
     const cashInfo = calcCashOnHand(rider);
@@ -1368,7 +1425,7 @@
     const lateBanner = document.getElementById("lateGlobalAlert");
     if (lateBanner) {
       lateBanner.style.display = anyLate ? "block" : "none";
-      if (anyLate) playBigSirenAlert(1);
+      if (anyLate) triggerDistinctLongToneOnce();
     }
 
     const dwBox = document.getElementById("dateWiseEarningsBox");
@@ -1383,7 +1440,7 @@
         `).join("");
     }
 
-    const setts = getSettlements().filter(s => s && s.riderId === rider.id);
+    const setts = getSettlements().filter(s => s && normId(s.riderId) === normId(rider.id));
     const histBox = document.getElementById("riderHistoryBox");
     if (histBox) {
       const settHtml = setts.map(s => `<div class="list-item row-flex"><div><b>Cash Settled: ₹${safeNum(s.amount, 0)}</b> <small style="color:var(--muted);">• ${esc(s.paidAt || "")}</small></div><span class="pill live">Cash Settled</span></div>`).join("");
@@ -1391,7 +1448,7 @@
       histBox.innerHTML = (settHtml + ordHtml) || "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ History ಇಲ್ಲ.</p>";
     }
 
-    const myAds = getAdInquiries().filter(a => a && (a.riderId === rider.id || a.refUser === rider.code));
+    const myAds = getAdInquiries().filter(a => a && (normId(a.riderId) === normId(rider.id) || normId(a.refUser) === normId(rider.code)));
     const adsBox = document.getElementById("riderAdLeadsBox");
     if (adsBox) {
       adsBox.innerHTML = myAds.map(a => `
@@ -1416,6 +1473,11 @@
   renderRiderView();
   pullRiderCloud(true);
   setInterval(() => pullRiderCloud(false), 5000);
+  setInterval(() => {
+    if (!isUserTyping() && document.getElementById("tab-home")?.style.display !== "none" && getActiveRiderId()) {
+      renderRiderView();
+    }
+  }, 15000);
 </script>
 </body>
 </html>
