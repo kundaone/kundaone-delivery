@@ -46,10 +46,12 @@
     .pill.ok, .pill.live { background: #dcfce7; color: #166534; }
     .pill.bad, .pill.late { background: #fee2e2; color: #991b1b; }
     .pill.off { background: #e2e8f0; color: #334155; }
+    .pill.batch { background: #e0f2fe; color: #075985; }
 
     .order-card { border: 1px solid #cbd5e1; border-radius: 13px; padding: 12px; margin-top: 10px; background: #f8fafc; font-size: 0.85rem; }
     .order-card.is-late { border: 2px solid var(--danger); background: #fff5f5; }
     .order-note { margin-top: 6px; font-size: 0.8rem; font-weight: 800; color: #9a3412; background: #ffedd5; padding: 5px 9px; border-radius: 8px; }
+
     .otp-verify-box { margin-top: 10px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 9px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .otp-verify-box input { width: 115px; font-weight: 900; letter-spacing: 3px; text-align: center; font-size: 0.96rem; padding: 7px 8px; }
     .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -343,6 +345,7 @@
   const RTDB_BASE = "https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
   const HIDDEN_ADMIN_UPI = "9108151310@axl";
   const AD_COMMISSION_PER_LEAD = 0;
+  const SAME_ROUTE_RADIUS_KM = 3;
 
   const ORDERS_KEY = "kundaone_pro_orders_v1";
   const RIDERS_KEY = "kundaone_master_riders_v1";
@@ -634,7 +637,6 @@
     if (b) b.style.display = "none";
   }
 
-  // ಬೇರೆ ರೀತಿಯ Urgent Alert Tone (Dual-tone rising alarm + urgent pulse)
   function triggerDistinctLongToneOnce() {
     if (!isRiderSoundEnabled()) return;
     unlockAudioContext();
@@ -685,7 +687,6 @@
     } catch (e) {}
   }
 
-  // ಒಟ್ಟು 1 ನಿಮಿಷ (60 ಸೆಕೆಂಡ್) ವರೆಗೆ ಪ್ರತಿ 5 ಸೆಕೆಂಡ್‌ಗೊಮ್ಮೆ Alert Tone
   function playBigSirenAlert(durationMs = 60000) {
     stopReadyAlert();
     if (!isRiderSoundEnabled()) return;
@@ -962,12 +963,82 @@
   function getRates() {
     try {
       const r = JSON.parse(localStorage.getItem(RATE_KEY) || "{}");
-      return { base: Math.max(0, safeNum(r.base, 20)), perKm: Math.max(1, safeNum(r.perKm, 6)) };
-    } catch (e) { return { base: 20, perKm: 6 }; }
+      return {
+        base: Math.max(0, safeNum(r.base, 20)),
+        perKm: Math.max(1, safeNum(r.perKm, 3))
+      };
+    } catch (e) {
+      return { base: 20, perKm: 3 };
+    }
   }
 
-  function calcRiderPayout(o, rates) {
-    return Math.round(rates.base + (Math.max(0, safeNum(o.distanceKm, 3.5)) * rates.perKm));
+  function calcCustomerGapKm(lat1, lng1, lat2, lng2) {
+    const nLat1 = Number(lat1), nLng1 = Number(lng1), nLat2 = Number(lat2), nLng2 = Number(lng2);
+    if (
+      !Number.isFinite(nLat1) || !Number.isFinite(nLng1) ||
+      !Number.isFinite(nLat2) || !Number.isFinite(nLng2) ||
+      (nLat1 === 0 && nLng1 === 0) || (nLat2 === 0 && nLng2 === 0)
+    ) {
+      return null;
+    }
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(nLat2 - nLat1);
+    const dLng = toRad(nLng2 - nLng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(nLat1)) * Math.cos(toRad(nLat2)) * Math.sin(dLng / 2) ** 2;
+    const straightKm = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Number((straightKm * 1.2).toFixed(2));
+  }
+
+  function getOrderTimeMs(o) {
+    if (o && Number.isFinite(Number(o.createdTs)) && Number(o.createdTs) > 0) {
+      return Number(o.createdTs);
+    }
+    const parsed = o && o.createdAt ? Date.parse(o.createdAt) : NaN;
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  function resolveRiderOrderPayout(order, allAssignedOrders, rates) {
+    if (
+      order &&
+      order.status === "Delivered" &&
+      Number.isFinite(Number(order.riderPayout)) &&
+      Number(order.riderPayout) > 0
+    ) {
+      return Math.round(Number(order.riderPayout));
+    }
+
+    const shopKm = Math.max(0, safeNum(order?.distanceKm, 3.5));
+    const fullPayout = Math.round(rates.base + shopKm * rates.perKm);
+
+    const activePool = (Array.isArray(allAssignedOrders) ? allAssignedOrders : [])
+      .filter(x => x && !["Delivered", "Cancelled", "Rejected by Shop"].includes(x.status))
+      .sort((a, b) => getOrderTimeMs(a) - getOrderTimeMs(b));
+
+    const firstActiveOrder = activePool[0] || null;
+
+    if (!firstActiveOrder || String(firstActiveOrder.id) === String(order.id)) {
+      return fullPayout;
+    }
+
+    const gapKm = calcCustomerGapKm(
+      firstActiveOrder.lat,
+      firstActiveOrder.lng,
+      order.lat,
+      order.lng
+    );
+
+    if (gapKm !== null && gapKm <= SAME_ROUTE_RADIUS_KM) {
+      return Math.round(rates.base);
+    }
+
+    return fullPayout;
+  }
+
+  function calcRiderPayout(o, rates, allAssignedOrders = []) {
+    return resolveRiderOrderPayout(o, allAssignedOrders, rates);
   }
 
   function extractDateStr(raw) {
@@ -1004,12 +1075,13 @@
 
   function calcEarningsBreakdown(rider) {
     const rates = getRates();
-    const orders = getOrders().filter(o => o && matchesRiderAssignment(o, rider) && o.status === "Delivered");
+    const allMyOrders = getOrders().filter(o => o && matchesRiderAssignment(o, rider));
+    const orders = allMyOrders.filter(o => o.status === "Delivered");
     const myAds = getAdInquiries().filter(a => a && (normId(a.riderId) === normId(rider.id) || normId(a.refUser) === normId(rider.code)));
 
     const dateMap = new Map();
     orders.forEach(o => {
-      const pay = calcRiderPayout(o, rates);
+      const pay = calcRiderPayout(o, rates, allMyOrders);
       const dt = extractDateStr(o.deliveredAt || o.createdAt);
       if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
       const row = dateMap.get(dt);
@@ -1025,7 +1097,7 @@
       row.adComm += comm;
     });
 
-    const deliveryTotal = orders.reduce((s, o) => s + calcRiderPayout(o, rates), 0);
+    const deliveryTotal = orders.reduce((s, o) => s + calcRiderPayout(o, rates, allMyOrders), 0);
     const adCommTotal = 0;
     const grossEarnings = deliveryTotal + adCommTotal;
 
@@ -1251,10 +1323,10 @@
     const allowedMinutes = Math.max(10, Math.round(distKm * 4 + 5));
     const activeStates = ["Picked Up", "Out for Delivery", "Accepted"];
     if (!activeStates.includes(order.status)) {
-      return { isLate: false, text: `⏱️ Target: ~${allowedMinutes} mins (${distKm} km)` };
+      return { isLate: false, text: `⏱️ Target: ~${allowedMinutes} mins` };
     }
     const startTs = safeNum(order.pickedUpAtTs || order.acceptedAtTs || order.createdTs, 0);
-    if (!startTs) return { isLate: false, text: `⏱️ Target: ${allowedMinutes} mins (${distKm} km)` };
+    if (!startTs) return { isLate: false, text: `⏱️ Target: ${allowedMinutes} mins` };
     const elapsedMins = Math.floor((Date.now() - startTs) / 60000);
     if (elapsedMins > allowedMinutes) {
       return { isLate: true, text: `🚨 LATE BY ${elapsedMins - allowedMinutes} MINS! (Target: ${allowedMinutes}m)` };
@@ -1298,6 +1370,9 @@
   async function verifyOtpAndDeliver(oid) {
     unlockAudioContext();
     stopReadyAlert();
+    const rid = getActiveRiderId();
+    const rider = getRiders().find(r => r && r.id === rid);
+    const rates = getRates();
     const orders = getOrders();
     const o = orders.find(x => x && String(x.id) === String(oid));
     if (!o) return;
@@ -1312,15 +1387,20 @@
       }
     }
 
+    const myAssigned = rider ? orders.filter(x => x && matchesRiderAssignment(x, rider)) : [];
+    const finalPayout = resolveRiderOrderPayout(o, myAssigned, rates);
+
     o.riderAccepted = true;
     o.status = "Delivered";
     o.deliveryOtp = expectedOtp;
     o.otpVerified = true;
+    o.riderPayout = finalPayout;
     o.deliveredAt = new Date().toLocaleString();
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
+
     await saveOrders(orders);
     renderRiderView();
-    toast(`✅ OTP Verified! ಆರ್ಡರ್ #${oid} Delivered ಆಗಿದೆ!`);
+    toast(`✅ OTP Verified! ಆರ್ಡರ್ #${oid} Delivered (+₹${finalPayout})`);
   }
 
   function renderRiderView() {
@@ -1365,7 +1445,10 @@
 
     const rates = getRates();
     const myOrders = getOrders().filter(Boolean).filter(o => matchesRiderAssignment(o, rider));
-    const activeOrders = myOrders.filter(o => !["Delivered", "Cancelled", "Rejected by Shop"].includes(o.status));
+    const activeOrders = myOrders
+      .filter(o => !["Delivered", "Cancelled", "Rejected by Shop"].includes(o.status))
+      .sort((a, b) => getOrderTimeMs(a) - getOrderTimeMs(b));
+
     if (!myOrders.some(o => (o.status === "Ready for Pickup" || o.status === "Accepted") && !o.riderAccepted)) stopReadyAlert();
 
     const doneOrders = myOrders.filter(o => o.status === "Delivered");
@@ -1383,9 +1466,8 @@
     if (!activeOrders.length) {
       box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ನಿಮಗೆ ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ Active Delivery Task ಇಲ್ಲ.</p>";
     } else {
-      box.innerHTML = activeOrders.map(o => {
-        const payout = calcRiderPayout(o, rates);
-        const km = Math.max(0, safeNum(o.distanceKm, 3.5));
+      box.innerHTML = activeOrders.map((o, idx) => {
+        const payout = resolveRiderOrderPayout(o, activeOrders, rates);
         const isReady = o.status === "Ready for Pickup";
         const needsRiderAccept = !o.riderAccepted && o.status !== "Out for Delivery";
         const eta = getOrderEtaInfo(o);
@@ -1397,10 +1479,13 @@
         return `
           <div class="order-card ${eta.isLate ? "is-late" : ""}" style="${isReady && !eta.isLate ? "border-color:#eab308; background:#fefce8;" : ""}">
             <div class="row-flex">
-              <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${payout}</span> (${km} km)</b>
+              <div>
+                <span class="pill batch">Stop #${idx + 1}</span>
+                <b>#${esc(o.id)} • Payout: <span style="color:var(--success);">₹${payout}</span></b>
+              </div>
               <span class="pill ${eta.isLate ? "late" : (isReady || o.riderAccepted ? "ok" : "")}">${o.riderAccepted ? `✓ Rider Accepted • ${esc(o.status)}` : (isReady ? "📦 READY FOR PICKUP" : esc(o.status))}</span>
             </div>
-            <div style="margin-top:4px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
+            <div style="margin-top:6px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
             <small style="color:var(--muted); display:block;">📍 ${esc(o.addr || "")} (${esc(o.zone || "")}) • Bill: ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small>
             <div style="margin-top:5px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.cut || i.wt || "")}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
             ${o.note ? `<div class="order-note">📝 Note: ${esc(o.note)}</div>` : ""}
@@ -1444,7 +1529,10 @@
     const histBox = document.getElementById("riderHistoryBox");
     if (histBox) {
       const settHtml = setts.map(s => `<div class="list-item row-flex"><div><b>Cash Settled: ₹${safeNum(s.amount, 0)}</b> <small style="color:var(--muted);">• ${esc(s.paidAt || "")}</small></div><span class="pill live">Cash Settled</span></div>`).join("");
-      const ordHtml = doneOrders.map(o => `<div class="list-item row-flex"><div><b>Delivered #${esc(o.id)}</b> • ${esc(o.name || "")} <small style="color:var(--muted);">• ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small></div><span class="pill live">Delivered</span></div>`).join("");
+      const ordHtml = doneOrders.map(o => {
+        const payAmt = calcRiderPayout(o, rates, myOrders);
+        return `<div class="list-item row-flex"><div><b>Delivered #${esc(o.id)}</b> • ${esc(o.name || "")} <small style="color:var(--muted);">• Bill ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")}) • Pay: ₹${payAmt}</small></div><span class="pill live">Delivered</span></div>`;
+      }).join("");
       histBox.innerHTML = (settHtml + ordHtml) || "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ History ಇಲ್ಲ.</p>";
     }
 
