@@ -339,20 +339,19 @@
 
 <script>
   const ADMIN_WHATSAPP_NUMBER = "919108151310";
-  const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
+  const RTDB_BASE = "https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
   const HIDDEN_ADMIN_UPI = "9108151310@axl";
   const AD_COMMISSION_PER_LEAD = 0;
 
-  const ORDERS_KEY = "kundafresh_pro_orders_v1";
-  const RIDERS_KEY = "kundafresh_master_riders_v1";
-  const RATE_KEY = "kundafresh_rider_rates_v1";
-  const AUTH_RIDER_KEY = "kundafresh_authenticated_rider_id";
-  const RIDER_SOUND_KEY = "kundafresh_rider_sound_enabled";
-  const RIDER_PROFILE_KEY = "kundafresh_rider_profile_v1";
-  const RIDER_WITHDRAW_KEY = "kundafresh_rider_withdraws_v1";
-  const SETTLEMENTS_KEY = "kundafresh_rider_upi_settlements_v1";
-  const AD_INQ_KEY = "kundafresh_ad_inquiries_v1";
-  const LEGACY_AD_INQ_KEY = "kundaone_ad_inquiries_v1";
+  const ORDERS_KEY = "kundaone_pro_orders_v1";
+  const RIDERS_KEY = "kundaone_master_riders_v1";
+  const RATE_KEY = "kundaone_rider_rates_v1";
+  const AUTH_RIDER_KEY = "kundaone_authenticated_rider_id";
+  const RIDER_SOUND_KEY = "kundaone_rider_sound_enabled";
+  const RIDER_PROFILE_KEY = "kundaone_rider_profile_v1";
+  const RIDER_WITHDRAW_KEY = "kundaone_rider_withdraws_v1";
+  const SETTLEMENTS_KEY = "kundaone_rider_upi_settlements_v1";
+  const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
 
   const DEFAULT_RIDERS = [
     { id: "RIDER_1", code: "KO-R01", pin: "1111", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
@@ -430,7 +429,7 @@
 
     const updatedList = [newLead, ...getAdInquiries()];
     localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
-    localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(updatedList));
+    rtdbPut("ad_inquiries", updatedList);
 
     if (document.getElementById("hdrAdBizInput")) document.getElementById("hdrAdBizInput").value = "";
     if (document.getElementById("hdrAdPhoneInput")) document.getElementById("hdrAdPhoneInput").value = "";
@@ -775,13 +774,6 @@
       adminWdList = normalizeArr(cloudWd);
     }
 
-    ["kundafresh_rider_withdraws_v1", "kundaone_rider_withdraws_v1"].forEach(k => {
-      try {
-        const arr = normalizeArr(JSON.parse(localStorage.getItem(k) || "[]"));
-        if (arr.length) adminWdList = mergeById(adminWdList, arr, "id");
-      } catch (e) {}
-    });
-
     if (!adminWdList.length) return;
 
     const myWd = getRiderWithdraws();
@@ -889,11 +881,7 @@
   }
 
   function getAdInquiries() {
-    try {
-      const a = normalizeArr(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]"));
-      if (a.length) return a;
-      return normalizeArr(JSON.parse(localStorage.getItem(LEGACY_AD_INQ_KEY) || "[]"));
-    } catch (e) { return []; }
+    try { return normalizeArr(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]")); } catch (e) { return []; }
   }
 
   function getRates() {
@@ -1151,7 +1139,7 @@
 
     const updatedList = [newLead, ...getAdInquiries()];
     localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
-    localStorage.setItem(LEGACY_AD_INQ_KEY, JSON.stringify(updatedList));
+    rtdbPut("ad_inquiries", updatedList);
 
     if (document.getElementById("adBizNameInput")) document.getElementById("adBizNameInput").value = "";
     if (document.getElementById("adBizPhoneInput")) document.getElementById("adBizPhoneInput").value = "";
@@ -1316,7 +1304,7 @@
             </div>
             <div style="margin-top:4px;"><b>ಗ್ರಾಹಕ:</b> ${esc(o.name)} ${o.phone ? `• 📞 <a href="tel:${esc(cleanPhone)}">${esc(o.phone)}</a>` : ""}</div>
             <small style="color:var(--muted); display:block;">📍 ${esc(o.addr || "")} (${esc(o.zone || "")}) • Bill: ₹${safeNum(o.total, 0)} (${esc(o.paymentMethod || "COD")})</small>
-            <div style="margin-top:5px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.cut)}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+            <div style="margin-top:5px;">${(o.items || []).map(i => `${esc(i.name)} (${esc(i.cut || i.wt || "")}) ×${safeNum(i.qty, 1)}`).join(", ")}</div>
             ${o.note ? `<div class="order-note">📝 Note: ${esc(o.note)}</div>` : ""}
             <div class="timer-tag ${eta.isLate ? "timer-late" : "timer-ok"}">${esc(eta.text)}</div>
 
